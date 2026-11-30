@@ -1,27 +1,63 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, minimal-ui">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
   <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
   <link rel="alternate" type="application/atom+xml" title="Dan Allison (All)" href="{{ '/feed.xml' | absolute_url }}">
   <link rel="alternate" type="application/atom+xml" title="Dan Allison — Writings" href="{{ '/writings/feed.xml' | absolute_url }}">
   <link rel="alternate" type="application/atom+xml" title="Dan Allison — Drawings" href="{{ '/drawings/feed.xml' | absolute_url }}">
-  <title>{{page.title}}</title>
+  {%- if page.pagename -%}
+    {%- capture raw_title %}{% include image_title.html item=page %}{% endcapture -%}
+    {%- assign page_title = raw_title | strip -%}
+  {%- else -%}
+    {%- assign page_title = page.title | default: site.title -%}
+  {%- endif -%}
+  {%- if page.url == "/" or page_title == site.title -%}
+    {%- assign full_title = site.title -%}
+  {%- else -%}
+    {%- assign full_title = page_title | append: " — " | append: site.title -%}
+  {%- endif -%}
+  {%- assign meta_desc = page.description | default: page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}
+  {%- if meta_desc == "" or meta_desc == nil -%}
+    {%- if page.collection == "drawings" -%}
+      {%- assign meta_desc = "Drawing by Dan Allison (" | append: page_title | append: ")" -%}
+    {%- elsif page.collection == "scribbles" -%}
+      {%- assign meta_desc = "Scribble by Dan Allison (" | append: page_title | append: ")" -%}
+    {%- elsif page.collection == "stereoscopic_images" -%}
+      {%- assign meta_desc = "Stereoscopic image by Dan Allison (" | append: page_title | append: ")" -%}
+    {%- else -%}
+      {%- assign meta_desc = site.description -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- assign meta_image = nil -%}
+  {%- if page.social_image -%}
+    {%- assign meta_image = page.social_image | absolute_url -%}
+  {%- elsif page.filename and page.collection -%}
+    {%- assign _cdir = page.collection | replace: '_', '-' -%}
+    {%- assign meta_image = "/" | append: _cdir | append: "/" | append: page.filename | absolute_url -%}
+  {%- elsif page.collection == "stereo_tarot_cards" -%}
+    {%- assign meta_image = "/images/stereo-tarot/deck-" | append: page.deck_number | append: "/raster/stereo-card_" | append: page.title | append: ".jpg" | absolute_url -%}
+  {%- endif -%}
+  <title>{{ full_title | escape }}</title>
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta name="description" content="{{ meta_desc | escape }}">
   <meta name="color-scheme" content="light">
   <link rel="stylesheet" href="/css/github-markdown-light.css">
-  {% if page.social_image %}
-    <meta property="og:image" content="{{ page.social_image | relative_url }}">
-    <meta name="twitter:image" content="{{ page.social_image | relative_url }}">
+  {% if meta_image %}
+    <meta property="og:image" content="{{ meta_image }}">
+    <meta name="twitter:image" content="{{ meta_image }}">
     <meta name="twitter:card" content="summary_large_image">
+  {% else %}
+    <meta name="twitter:card" content="summary">
   {% endif %}
-  <meta property="og:title" content="{{ page.title }}">
-  <meta property="og:description" content="{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:description" content="{{ meta_desc | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:type" content="article">
-  <meta name="twitter:title" content="{{ page.title }}">
-  <meta name="twitter:description" content="{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}">
+  <meta property="og:type" content="{% if page.url == '/' %}website{% else %}article{% endif %}">
+  <meta name="twitter:title" content="{{ page_title | escape }}">
+  <meta name="twitter:description" content="{{ meta_desc | escape }}">
   <style>
     body {
       padding: 10px;

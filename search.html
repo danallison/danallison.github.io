@@ -6,78 +6,111 @@ search_exclude: true
 ---
 
 <h1>Search</h1>
-<input type="text" id="search-box" placeholder="Search..." autofocus>
+<input type="search" id="search-box" placeholder="Search writings..." aria-label="Search writings" autofocus>
+<p id="search-status"></p>
 <ul id="search-results"></ul>
 
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
 <script>
   let fuse = null;
-  let pages = [];
 
   fetch('{{ "/search.json" | relative_url }}')
     .then(response => response.json())
     .then(data => {
-      pages = data;
-      fuse = new Fuse(pages, {
-        keys: ['title', 'content'],
+      fuse = new Fuse(data, {
+        keys: [
+          { name: 'title', weight: 2 },
+          { name: 'content', weight: 1 }
+        ],
         includeMatches: true,
-        threshold: 0.00, // lower is stricter
+        threshold: 0.3,
         ignoreLocation: true,
         minMatchCharLength: 2,
-        useExtendedSearch: true,
         shouldSort: true,
-        findAllMatches: true,
-        ignoreFieldNorm: true,
-
+        findAllMatches: true
       });
     });
 
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function highlight(text, matches) {
-    if (!matches) return text;
-    matches.sort((a, b) => a[0] - b[0]); // sort by start index
+    if (!matches || matches.length === 0) return escapeHtml(text);
+    const sorted = matches
+      .filter(([s, e]) => s >= 0 && e >= s && s < text.length)
+      .sort((a, b) => a[0] - b[0]);
     let result = '';
     let lastIndex = 0;
-    for (const [start, end] of matches) {
-      result += text.slice(lastIndex, start);
-      result += '<mark>' + text.slice(start, end + 1) + '</mark>';
+    for (const [start, end] of sorted) {
+      if (start < lastIndex) continue;
+      result += escapeHtml(text.slice(lastIndex, start));
+      result += '<mark>' + escapeHtml(text.slice(start, end + 1)) + '</mark>';
       lastIndex = end + 1;
     }
-    result += text.slice(lastIndex);
+    result += escapeHtml(text.slice(lastIndex));
     return result;
   }
 
   document.getElementById('search-box').addEventListener('input', function (e) {
     const query = e.target.value.trim();
     const resultsList = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
     resultsList.innerHTML = '';
+    status.textContent = '';
 
-    if (query && fuse) {
-      const results = fuse.search(query);
-      // console.log(results)
-      results.forEach(result => {
-        const item = result.item;
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.url;
-        const titleMatch = result.matches.find(m => m.key === 'title');
-        a.innerHTML = titleMatch
-          ? highlight(item.title, titleMatch.indices)
-          : item.title;
-        const snippet = document.createElement('p');
-        const contentMatch = result.matches.find(m => m.key === 'content');
-        const content = item.content || '';
-        const fullMatchIndex = content.toLowerCase().indexOf(query.toLowerCase());
-        const indices = fullMatchIndex === -1 ? contentMatch.indices : [[fullMatchIndex, fullMatchIndex + query.length - 1]];
-        const start = contentMatch ? indices[0][0] : 0;
-        const excerpt = content.slice(start, start + 100);
-        snippet.innerHTML = contentMatch
-          ? highlight(excerpt, indices.map(i => [i[0] - start, i[1] - start]))
-          : excerpt;
-        li.appendChild(a);
-        li.appendChild(snippet);
-        resultsList.appendChild(li);
-      });
-    }
+    if (!query || !fuse) return;
+
+    const results = fuse.search(query);
+    status.textContent = results.length === 0
+      ? 'No results found.'
+      : results.length + (results.length === 1 ? ' result' : ' results');
+
+    results.forEach(result => {
+      const item = result.item;
+      const matches = result.matches || [];
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = item.url;
+
+      const titleMatch = matches.find(m => m.key === 'title');
+      a.innerHTML = titleMatch
+        ? highlight(item.title || '', titleMatch.indices)
+        : escapeHtml(item.title || '');
+
+      const snippet = document.createElement('p');
+      const contentMatch = matches.find(m => m.key === 'content');
+      const content = item.content || '';
+      const fullMatchIndex = content.toLowerCase().indexOf(query.toLowerCase());
+
+      let indices = [];
+      if (fullMatchIndex !== -1) {
+        indices = [[fullMatchIndex, fullMatchIndex + query.length - 1]];
+      } else if (contentMatch && contentMatch.indices && contentMatch.indices.length > 0) {
+        indices = contentMatch.indices;
+      }
+
+      const matchStart = indices.length > 0 ? indices[0][0] : 0;
+      const sliceStart = Math.max(0, matchStart - 40);
+      const sliceEnd = Math.min(content.length, sliceStart + 180);
+      const excerpt = content.slice(sliceStart, sliceEnd);
+      const prefix = sliceStart > 0 ? '…' : '';
+      const suffix = sliceEnd < content.length ? '…' : '';
+
+      const shifted = indices
+        .map(([s, end]) => [s - sliceStart, end - sliceStart])
+        .filter(([s, end]) => end >= 0 && s < excerpt.length)
+        .map(([s, end]) => [Math.max(0, s), Math.min(excerpt.length - 1, end)]);
+
+      snippet.innerHTML = prefix + highlight(excerpt, shifted) + suffix;
+      li.appendChild(a);
+      li.appendChild(snippet);
+      resultsList.appendChild(li);
+    });
   });
 </script>
 
@@ -85,9 +118,15 @@ search_exclude: true
 #search-box {
   width: 100%;
   padding: 10px;
-  margin-bottom: 1em;
+  margin-bottom: 0.5em;
   font-size: 16px;
   box-sizing: border-box;
+}
+
+#search-status {
+  font-size: 0.85em;
+  color: #666;
+  margin-top: 0;
 }
 
 #search-results li {
@@ -101,7 +140,7 @@ search_exclude: true
 }
 
 mark {
-  background-color: yellow;
+  background-color: #fff3a3;
   font-weight: bold;
 }
 </style>

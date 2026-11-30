@@ -24,12 +24,12 @@ layout: default
   {% endif %}
   {% if page.substack_post %}
     <li>
-      <a href="{{ page.substack_post }}/">substack post</a>
+      <a href="{{ page.substack_post }}">substack post</a>
     </li>
   {% endif %}
   {% if page.tweet %}
     <li>
-      <a href="{{ page.tweet }}/">tweet</a>
+      <a href="{{ page.tweet }}">tweet</a>
     </li>
   {% elsif collection_dir == 'drawings' %}
     {% assign base_ts = page.date | date: "%s" %}
@@ -43,7 +43,7 @@ layout: default
   {% endif %}
   {% if page.youtube %}
     <li>
-      <a href="{{ page.youtube }}/">youtube</a>
+      <a href="{{ page.youtube }}">youtube</a>
     </li>
   {% endif %}
   </ul>
