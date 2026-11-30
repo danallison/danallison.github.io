@@ -26,5 +26,6 @@ search_exclude: true
 
 ## Etc.
 
+* [RSS feed](/writings/feed.xml)
 * [Search](/writings/search)
 * [Drafts](/writings/drafts)

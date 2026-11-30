@@ -2,6 +2,7 @@
 title: Appreciation and the Perception of Value
 layout: default
 permalink: /writings/appreciation-and-the-perception-of-value
+date: 2025-08-17
 ---
 
 # Appreciation and the Perception of Value

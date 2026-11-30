@@ -2,6 +2,7 @@
 title: Request for Help
 layout: default
 permalink: /writings/request-for-help
+date: 2025-08-02
 social_image: /images/3-primary-projects.png
 ---
 

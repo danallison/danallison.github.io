@@ -2,6 +2,7 @@
 title: Group Decisions, Before and After
 layout: default
 permalink: /writings/group-decisions-before-and-after
+date: 2025-04-01
 ---
 
 # Group Decisions, Before and After

@@ -1,0 +1,38 @@
+---
+layout: null
+permalink: /writings/feed.xml
+search_exclude: true
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title | xml_escape }} — Writings</title>
+  <subtitle>Essays and notes by {{ site.author | xml_escape }}</subtitle>
+  <link href="{{ '/writings/feed.xml' | absolute_url }}" rel="self" type="application/atom+xml"/>
+  <link href="{{ '/writings' | absolute_url }}" rel="alternate" type="text/html"/>
+  <id>{{ '/writings/feed.xml' | absolute_url }}</id>
+  <author>
+    <name>{{ site.author | xml_escape }}</name>
+  </author>
+  {% assign raw_writings = site.pages | where_exp: "p", "p.url contains '/writings/'" | where_exp: "p", "p.date != nil" | sort: "date" | reverse %}
+  {% assign latest_date = nil %}
+  {% for item in raw_writings %}
+    {% unless item.url contains '/writings/drafts/' %}
+      {% if latest_date == nil %}{% assign latest_date = item.date %}{% endif %}
+    {% endunless %}
+  {% endfor %}
+  <updated>{% if latest_date %}{{ latest_date | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
+  {% for item in raw_writings %}
+    {% unless item.url contains '/writings/drafts/' %}
+      {% assign rendered_html = item.content | markdownify | replace: 'src="/', 'src="https://danallison.info/' | replace: 'href="/', 'href="https://danallison.info/' %}
+  <entry>
+    <title>{{ item.title | xml_escape }}</title>
+    <link href="{{ item.url | absolute_url }}" rel="alternate" type="text/html"/>
+    <id>{{ item.url | absolute_url }}</id>
+    <published>{{ item.date | date_to_xmlschema }}</published>
+    <updated>{{ item.date | date_to_xmlschema }}</updated>
+    <content type="html">{{ rendered_html | xml_escape }}</content>
+  </entry>
+    {% endunless %}
+  {% endfor %}
+</feed>

@@ -2,6 +2,7 @@
 title: Max Fun Maslow
 layout: default
 permalink: /writings/max-fun-maslow
+date: 2025-10-19
 social_image: /images/max-fun.png
 ---
 

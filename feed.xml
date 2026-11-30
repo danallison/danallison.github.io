@@ -1,0 +1,74 @@
+---
+layout: null
+permalink: /feed.xml
+search_exclude: true
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title | xml_escape }}</title>
+  <subtitle>{{ site.description | xml_escape }}</subtitle>
+  <link href="{{ '/feed.xml' | absolute_url }}" rel="self" type="application/atom+xml"/>
+  <link href="{{ '/' | absolute_url }}" rel="alternate" type="text/html"/>
+  <id>{{ '/feed.xml' | absolute_url }}</id>
+  <author>
+    <name>{{ site.author | xml_escape }}</name>
+  </author>
+  {% assign writings = site.pages | where_exp: "p", "p.url contains '/writings/'" | where_exp: "p", "p.date != nil" %}
+  {% assign drawings = site.drawings | sort: "pagename" | reverse %}
+  {% assign keys_str = "" %}
+  {% for item in writings %}
+    {% unless item.url contains '/writings/drafts/' %}
+      {% assign d = item.date | date: "%Y-%m-%d" %}
+      {% assign keys_str = keys_str | append: d | append: "|w|" | append: item.url | append: "|||" %}
+    {% endunless %}
+  {% endfor %}
+  {% for item in drawings limit: 40 %}
+    {% assign d = item.date | date: "%Y-%m-%d" %}
+    {% assign keys_str = keys_str | append: d | append: "|d|" | append: item.pagename | append: "|||" %}
+  {% endfor %}
+  {% assign sorted_keys = keys_str | split: "|||" | sort | reverse %}
+  {% assign latest_key = sorted_keys[0] | split: "|" %}
+  <updated>{% if latest_key[0] and latest_key[0] != "" %}{{ latest_key[0] | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
+  {% for key in sorted_keys limit: 40 %}
+    {% if key != "" %}
+      {% assign parts = key | split: "|" %}
+      {% assign kind = parts[1] %}
+      {% assign ref = parts[2] %}
+      {% if kind == "w" %}
+        {% assign item = writings | where: "url", ref | first %}
+        {% if item %}
+          {% assign rendered_html = item.content | markdownify | replace: 'src="/', 'src="https://danallison.info/' | replace: 'href="/', 'href="https://danallison.info/' %}
+  <entry>
+    <title>{{ item.title | xml_escape }}</title>
+    <link href="{{ item.url | absolute_url }}" rel="alternate" type="text/html"/>
+    <id>{{ item.url | absolute_url }}</id>
+    <published>{{ item.date | date_to_xmlschema }}</published>
+    <updated>{{ item.date | date_to_xmlschema }}</updated>
+    <category term="writing"/>
+    <content type="html">{{ rendered_html | xml_escape }}</content>
+  </entry>
+        {% endif %}
+      {% elsif kind == "d" %}
+        {% assign item = site.drawings | where: "pagename", ref | first %}
+        {% if item %}
+          {% capture item_title %}{% include image_title.html item=item %}{% endcapture %}
+          {% assign img_url = "/drawings/" | append: item.filename | absolute_url %}
+          {% capture entry_html %}<p><a href="{{ item.url | absolute_url }}"><img src="{{ img_url }}" alt="{{ item_title | strip | xml_escape }}" style="max-width:100%;height:auto;"/></a></p>{% endcapture %}
+  <entry>
+    <title>Drawing: {{ item_title | strip | xml_escape }}</title>
+    <link href="{{ item.url | absolute_url }}" rel="alternate" type="text/html"/>
+    <id>{{ item.url | absolute_url }}</id>
+    <published>{{ item.date | date_to_xmlschema }}</published>
+    <updated>{{ item.date | date_to_xmlschema }}</updated>
+    <category term="drawing"/>
+    {% for tag in item.tags %}
+    <category term="{{ tag | xml_escape }}"/>
+    {% endfor %}
+    <content type="html">{{ entry_html | xml_escape }}</content>
+  </entry>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+</feed>

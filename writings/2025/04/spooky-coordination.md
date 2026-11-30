@@ -2,6 +2,7 @@
 title: Spooky Coordination
 layout: default
 permalink: /writings/spooky-coordination
+date: 2025-04-02
 social_image: /images/ouija-board.jpg
 ---
 

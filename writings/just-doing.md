@@ -2,6 +2,7 @@
 title: Just Doing
 layout: default
 permalink: /writings/just-doing
+date: 2024-08-23
 social_image: /images/inscrutable-exhortations.jpg
 ---
 

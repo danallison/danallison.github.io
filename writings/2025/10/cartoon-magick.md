@@ -2,6 +2,7 @@
 title: Cartoon Magick
 layout: default
 permalink: /writings/cartoon-magick
+date: 2025-10-30
 ---
 
 # Cartoon Magick

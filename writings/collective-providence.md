@@ -2,6 +2,7 @@
 title: Collective Providence
 layout: default
 permalink: /writings/collective-providence
+date: 2024-07-22
 ---
 
 # Collective Providence

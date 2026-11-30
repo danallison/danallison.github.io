@@ -56,6 +56,7 @@ New drawings everyday on <a href="https://danallison.substack.com/">Substack</a>
 
 ### Other links
 
+* [RSS feeds](/feed.xml) ([writings](/writings/feed.xml) · [drawings](/drawings/feed.xml))
 * [Stereoscopic images](/stereoscopic-images)
 * [Hand mnemonic system](/hands)
 * [Merch](https://danallison.threadless.com/)

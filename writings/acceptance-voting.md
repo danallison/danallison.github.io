@@ -2,6 +2,7 @@
 title: Acceptance Voting
 layout: default
 permalink: /writings/acceptance-voting
+date: 2025-12-27
 social_image: /images/acceptance-voting-ui.png
 ---
 

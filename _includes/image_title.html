@@ -1,0 +1,19 @@
+{%- assign item = include.item -%}
+{%- if item.pagename -%}
+  {%- assign _parts = item.pagename | split: "_" -%}
+  {%- assign _date_part = _parts[0] -%}
+  {%- assign _slug = item.pagename | remove_first: _date_part | remove_first: "_" -%}
+  {%- assign _num_check = _slug | plus: 0 | append: "" -%}
+  {%- if _slug == "" or _slug == _num_check -%}
+    {%- assign _formatted_date = item.date | date: "%B %-d, %Y" -%}
+    {%- if _slug == "" or _slug == "1" -%}
+      {{- _formatted_date -}}
+    {%- else -%}
+      {{- _formatted_date }} (#{{ _slug }})
+    {%- endif -%}
+  {%- else -%}
+    {{- _slug | replace: "-", " " | replace: "_", " " | capitalize -}}
+  {%- endif -%}
+{%- elsif item.title -%}
+  {{- item.title -}}
+{%- endif -%}

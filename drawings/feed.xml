@@ -1,0 +1,35 @@
+---
+layout: null
+permalink: /drawings/feed.xml
+search_exclude: true
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title | xml_escape }} — Drawings</title>
+  <subtitle>Daily drawings by {{ site.author | xml_escape }}</subtitle>
+  <link href="{{ '/drawings/feed.xml' | absolute_url }}" rel="self" type="application/atom+xml"/>
+  <link href="{{ '/drawings/' | absolute_url }}" rel="alternate" type="text/html"/>
+  <id>{{ '/drawings/feed.xml' | absolute_url }}</id>
+  <author>
+    <name>{{ site.author | xml_escape }}</name>
+  </author>
+  {% assign drawings = site.drawings | sort: "pagename" | reverse %}
+  <updated>{% if drawings.size > 0 %}{{ drawings[0].date | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
+  {% for item in drawings limit: 50 %}
+    {% capture item_title %}{% include image_title.html item=item %}{% endcapture %}
+    {% assign img_url = "/drawings/" | append: item.filename | absolute_url %}
+    {% capture entry_html %}<p><a href="{{ item.url | absolute_url }}"><img src="{{ img_url }}" alt="{{ item_title | strip | xml_escape }}" style="max-width:100%;height:auto;"/></a></p>{% if item.tweet %}<p><a href="{{ item.tweet }}">Original post</a></p>{% endif %}{% if item.substack_post %}<p><a href="{{ item.substack_post }}">Substack post</a></p>{% endif %}{% endcapture %}
+  <entry>
+    <title>{{ item_title | strip | xml_escape }}</title>
+    <link href="{{ item.url | absolute_url }}" rel="alternate" type="text/html"/>
+    <id>{{ item.url | absolute_url }}</id>
+    <published>{{ item.date | date_to_xmlschema }}</published>
+    <updated>{{ item.date | date_to_xmlschema }}</updated>
+    {% for tag in item.tags %}
+    <category term="{{ tag | xml_escape }}"/>
+    {% endfor %}
+    <content type="html">{{ entry_html | xml_escape }}</content>
+  </entry>
+  {% endfor %}
+</feed>

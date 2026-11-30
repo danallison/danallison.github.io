@@ -2,6 +2,7 @@
 title: Igloo Spiral Model of Group Coordination
 layout: default
 permalink: /writings/igloo-spiral-model
+date: 2025-04-05
 social_image: /images/Igloo_spiral.jpg
 ---
 

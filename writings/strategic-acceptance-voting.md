@@ -2,6 +2,7 @@
 title: Strategic Acceptance Voting
 layout: default
 permalink: /writings/strategic-acceptance-voting
+date: 2025-07-23
 social_image: /images/acceptance-voting-ui.png
 ---
 

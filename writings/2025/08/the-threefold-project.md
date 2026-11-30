@@ -2,6 +2,7 @@
 title: The Threefold Project
 layout: default
 permalink: /writings/the-threefold-project
+date: 2025-08-22
 ---
 
 # The Threefold Project

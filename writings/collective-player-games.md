@@ -2,6 +2,7 @@
 title: Collective-player Games
 layout: default
 permalink: /writings/collective-player-games
+date: 2025-04-05
 social_image: /images/ouija-board.jpg
 ---
 
