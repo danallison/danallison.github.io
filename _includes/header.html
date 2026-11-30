@@ -1,17 +1,28 @@
-<a href="/"><img src="/images/danallison-profile-pic-face-icon-logo.png" width="64px"></a>
-<nav>
-  <h4>
-    <a href="/">Dan Allison</a>
-    {% assign path_parts = page.url | split: "/" %}
-    {% assign full_path = "" %}
-
-    {% for part in path_parts offset: 1 %}
-      {% assign full_path = full_path | append: "/" | append: part %}
-      {% if forloop.last %}
-        <span> / </span>{{ part }}
-      {% else %}
-        <span> / </span><a href="{{ full_path }}">{{ part }}</a>
-      {% endif %}
-    {% endfor %}
-  </h4>
+<header class="site-header">
+  <a class="site-header__brand" href="/">
+    <img src="/images/danallison-profile-pic-face-icon-logo.png" alt="Dan Allison" width="44" height="44">
+    <span>Dan Allison</span>
+  </a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/drawings/">Drawings</a>
+    <a href="/writings">Writings</a>
+    <a href="/tags/">Tags</a>
+    <a href="/writings/search/">Search</a>
+    <a href="/feed.xml">RSS</a>
+  </nav>
+</header>
+{% assign path_parts = page.url | split: "/" %}
+{% assign full_path = "" %}
+{% if path_parts.size > 1 %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/">Home</a>
+  {% for part in path_parts offset: 1 %}
+    {% assign full_path = full_path | append: "/" | append: part %}
+    {% if forloop.last %}
+      <span> / </span><span aria-current="page">{{ part }}</span>
+    {% else %}
+      <span> / </span><a href="{{ full_path }}">{{ part }}</a>
+    {% endif %}
+  {% endfor %}
 </nav>
+{% endif %}

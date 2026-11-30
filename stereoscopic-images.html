@@ -4,20 +4,6 @@ title: Stereoscopic Images
 permalink: /stereoscopic-images/
 search_exclude: true
 ---
-<style>
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-  }
-  .gallery img {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  }
-</style>
-
 <h1>Stereoscopic Images</h1>
 <p>
   Sometimes I post stereoscopic photos on <a href="https://twitter.com/danallison">Twitter</a> and <a href="https://www.instagram.com/danallison_wizardcat">Instagram</a>.
@@ -36,7 +22,7 @@ search_exclude: true
     {% assign current_month = month %}
     </div>
     <h2 id="{{ current_month }}">{{ current_month }}</h2>
-    <div class="gallery">
+    <div class="gallery gallery--auto">
   {% endif %}
       <a href="{{ image.url }}">
         <img src="/stereoscopic-images/{{ image.filename }}" alt="stereo image" loading="lazy" id="{{ image.pagename }}"/>
