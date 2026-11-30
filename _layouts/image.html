@@ -28,6 +28,11 @@ layout: default
       <a href="/svgs/{{ page.pagename }}.svg">SVG</a>
     </li>
   {% endif %}
+  {% if page.substack_post %}
+    <li>
+      <a href="{{ page.substack_post }}">substack post</a>
+    </li>
+  {% endif %}
   {% if page.tweet %}
     <li>
       <a href="{{ page.tweet }}">tweet</a>

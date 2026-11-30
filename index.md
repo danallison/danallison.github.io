@@ -49,6 +49,7 @@ New drawings everyday via [RSS](/drawings/feed.xml) and on [Twitter](https://twi
 * __[twitter.com/danallison](https://twitter.com/danallison)__
 * [bsky.app/profile/danallison.bsky.social](https://bsky.app/profile/danallison.bsky.social)
 * [instagram.com/danallison_wizardcat](https://www.instagram.com/danallison_wizardcat)
+* [substack.com/@danallison](https://substack.com/@danallison)
 * [github.com/danallison](https://github.com/danallison)
 
 ### Other links

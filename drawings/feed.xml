@@ -19,7 +19,7 @@ sitemap: false
   {% for item in drawings limit: 50 %}
     {% capture item_title %}{% include image_title.html item=item %}{% endcapture %}
     {% assign img_url = "/drawings/" | append: item.filename | absolute_url %}
-    {% capture entry_html %}<p><a href="{{ item.url | absolute_url }}"><img src="{{ img_url }}" alt="{{ item_title | strip | xml_escape }}" style="max-width:100%;height:auto;"/></a></p>{% if item.tweet %}<p><a href="{{ item.tweet }}">Original post</a></p>{% endif %}{% endcapture %}
+    {% capture entry_html %}<p><a href="{{ item.url | absolute_url }}"><img src="{{ img_url }}" alt="{{ item_title | strip | xml_escape }}" style="max-width:100%;height:auto;"/></a></p>{% if item.tweet %}<p><a href="{{ item.tweet }}">Original post</a></p>{% endif %}{% if item.substack_post %}<p><a href="{{ item.substack_post }}">Substack post</a></p>{% endif %}{% endcapture %}
   <entry>
     <title>{{ item_title | strip | xml_escape }}</title>
     <link href="{{ item.url | absolute_url }}" rel="alternate" type="text/html"/>
