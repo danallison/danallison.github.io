@@ -87,6 +87,7 @@ Python scripts in `scripts/` handle tasks that would normally be Jekyll plugins 
 ./scripts/cli.py rename-images --dir drawings/    # Rename YYYY-MM-DD.jpg → YYYY-MM-DD_1.jpg
 ./scripts/cli.py to-svg                           # Convert images to SVG
 ./scripts/cli.py to-png --dpi 300                 # Convert SVGs to PNG
+./scripts/cli.py generate-thumbs --input stereoscopic-images  # Generate gallery thumbnails
 ```
 
 Individual scripts can also be run directly:

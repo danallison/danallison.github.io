@@ -549,3 +549,51 @@ class TestRenameImages:
         from rename_images import rename_images
         count = rename_images(str(tmp_path / "nonexistent"))
         assert count == 0
+
+
+# =============================================================================
+# Tests for generate_thumbs.py
+# =============================================================================
+
+class TestGenerateThumbs:
+    """Tests for generate_thumbs.py helpers."""
+
+    def test_discover_images_ignores_subdirectories_and_non_images(self, tmp_path):
+        from generate_thumbs import discover_images
+
+        (tmp_path / "2025-01-01_a.jpg").touch()
+        (tmp_path / "2025-01-02_b.png").touch()
+        (tmp_path / "notes.txt").touch()
+        thumbs = tmp_path / "thumbs"
+        thumbs.mkdir()
+        (thumbs / "2025-01-01_a.jpg").touch()
+
+        found = discover_images(tmp_path)
+        assert [p.name for p in found] == ["2025-01-01_a.jpg", "2025-01-02_b.png"]
+
+    def test_generate_one_skips_existing_when_not_overwriting(self, tmp_path):
+        from generate_thumbs import generate_one
+
+        src = tmp_path / "2025-01-01_a.jpg"
+        src.touch()
+        out = tmp_path / "thumbs"
+        out.mkdir()
+        (out / "2025-01-01_a.jpg").write_bytes(b"existing")
+
+        result = generate_one(src, out, overwrite=False, magick="magick")
+        assert result.startswith("skip")
+        assert (out / "2025-01-01_a.jpg").read_bytes() == b"existing"
+
+    @patch('generate_thumbs.subprocess.run')
+    def test_generate_thumbs_invokes_magick(self, mock_run, tmp_path):
+        from generate_thumbs import generate_thumbs
+
+        (tmp_path / "2025-01-01_a.jpg").touch()
+        (tmp_path / "2025-01-02_b.png").touch()
+
+        with patch('generate_thumbs.find_magick', return_value='magick'):
+            count = generate_thumbs(tmp_path, max_size=400, quality=80, jobs=1)
+
+        assert count == 2
+        assert mock_run.call_count == 2
+        assert (tmp_path / "thumbs").is_dir()

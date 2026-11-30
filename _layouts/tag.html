@@ -28,7 +28,7 @@ layout: default
   <div class="gallery">
   {% for item in tagged_scribbles %}
     {% capture alt_text %}{% include image_title.html item=item %}{% endcapture %}
-    <a href="{{ item.url }}"><img src="/scribbles/{{ item.filename }}" alt="{{ alt_text | strip | escape }}" loading="lazy" decoding="async"/></a>
+    <a href="{{ item.url }}"><img src="/scribbles/thumbs/{{ item.pagename }}.jpg" alt="{{ alt_text | strip | escape }}" loading="lazy" decoding="async"/></a>
   {% endfor %}
   </div>
 {% endif %}
@@ -39,7 +39,7 @@ layout: default
   <div class="gallery gallery--auto">
   {% for item in tagged_stereo %}
     {% capture alt_text %}{% include image_title.html item=item %}{% endcapture %}
-    <a href="{{ item.url }}"><img src="/stereoscopic-images/{{ item.filename }}" alt="{{ alt_text | strip | escape }}" loading="lazy" decoding="async"/></a>
+    <a href="{{ item.url }}"><img src="/stereoscopic-images/thumbs/{{ item.pagename }}.jpg" alt="{{ alt_text | strip | escape }}" loading="lazy" decoding="async"/></a>
   {% endfor %}
   </div>
 {% endif %}

@@ -11,13 +11,12 @@ search_exclude: true
   See <a href="https://moultano.wordpress.com/2025/02/24/you-should-make-cross-views/">this blog post</a> for instructions on how to view them and make your own.
 </p>
 
-{% assign images = site.stereoscopic_images | sort: 'date' %}
-{% assign images = images | reverse %}
+{% assign images = site.stereoscopic_images | sort: 'pagename' | reverse %}
 {% assign current_month = "" %}
 <div>
 {% for image in images %}
-  {% assign date = image.date %}
-  {% assign month = date | slice: 0, 7 %}
+  {% assign month = image.date | date: "%Y-%m" %}
+  {% capture alt_text %}{% include image_title.html item=image %}{% endcapture %}
   {% if month != current_month %}
     {% assign current_month = month %}
     </div>
@@ -25,7 +24,7 @@ search_exclude: true
     <div class="gallery gallery--auto">
   {% endif %}
       <a href="{{ image.url }}">
-        <img src="/stereoscopic-images/{{ image.filename }}" alt="stereo image" loading="lazy" id="{{ image.pagename }}"/>
+        <img src="/stereoscopic-images/thumbs/{{ image.pagename }}.jpg" alt="{{ alt_text | strip | escape }}" loading="lazy" decoding="async" id="{{ image.pagename }}"/>
       </a>
 {% endfor %}
 </div>

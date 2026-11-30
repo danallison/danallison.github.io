@@ -11,6 +11,7 @@ Commands:
     rename-images      Rename date-only images to include suffix
     to-svg             Batch convert images to SVG
     to-png             Batch convert SVGs to PNG
+    generate-thumbs    Generate lightweight JPEG thumbnails for photo galleries
     build-book         Build a book interior or cover PDF from books/NAME/book.yml
     build-ebook        Build a reflowable EPUB ebook from books/NAME/book.yml
     preflight          Check a book's interior and covers against KDP and IngramSpark rules
@@ -117,6 +118,15 @@ def cmd_to_png(args):
                 print(f"FAIL  {futures[fut].name}: {e}")
 
 
+def cmd_generate_thumbs(args):
+    """Generate lightweight JPEG thumbnails for photo galleries."""
+    from generate_thumbs import generate_thumbs
+    created = generate_thumbs(
+        args.input, args.output, args.max_size, args.quality, args.overwrite, args.jobs
+    )
+    print(f"Generated {created} thumbnails.")
+
+
 def cmd_daily_drawing(args):
     """Fetch goodnight drawings from Community Archive."""
     from daily_drawing import daily_drawing
@@ -209,6 +219,16 @@ def main():
     p_png.add_argument('--overwrite', action='store_true', help='Overwrite existing PNGs')
     p_png.add_argument('--jobs', type=int, default=os.cpu_count() or 4, help='Parallel jobs')
     p_png.set_defaults(func=cmd_to_png)
+
+    # generate-thumbs
+    p_thumbs = subparsers.add_parser('generate-thumbs', help='Generate lightweight JPEG thumbnails for photo galleries')
+    p_thumbs.add_argument('--input', required=True, help='Input image directory (e.g. stereoscopic-images)')
+    p_thumbs.add_argument('--output', help='Output directory (default: <input>/thumbs)')
+    p_thumbs.add_argument('--max-size', type=int, default=400, help='Max width/height in pixels (default: 400)')
+    p_thumbs.add_argument('--quality', type=int, default=80, help='JPEG quality 1-100 (default: 80)')
+    p_thumbs.add_argument('--overwrite', action='store_true', help='Overwrite existing thumbnails')
+    p_thumbs.add_argument('--jobs', type=int, default=os.cpu_count() or 4, help='Parallel jobs')
+    p_thumbs.set_defaults(func=cmd_generate_thumbs)
 
     # daily-drawing
     p_daily = subparsers.add_parser('daily-drawing', help='Fetch goodnight drawings from Community Archive')

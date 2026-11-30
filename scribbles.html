@@ -63,13 +63,12 @@ search_exclude: true
   Before drawing the face, I imagine that the face is already present and my job is simply to reveal it. I take a moment to listen visually in order to sense where the face is so that I can draw the marks that make it visible.
 </p>
 
-{% assign images = site.scribbles | sort: 'date' %}
-{% assign images = images | reverse %}
+{% assign images = site.scribbles | sort: 'pagename' | reverse %}
 {% assign current_month = "" %}
 <div>
 {% for image in images %}
-  {% assign date = image.date %}
-  {% assign month = date | slice: 0, 7 %}
+  {% assign month = image.date | date: "%Y-%m" %}
+  {% capture alt_text %}{% include image_title.html item=image %}{% endcapture %}
   {% if month != current_month %}
     {% assign current_month = month %}
     </div>
@@ -77,7 +76,7 @@ search_exclude: true
     <div class="gallery">
   {% endif %}
       <a href="{{ image.url }}">
-        <img src="/scribbles/{{ image.filename }}" alt="scribble" loading="lazy" id="{{ image.pagename }}"/>
+        <img src="/scribbles/thumbs/{{ image.pagename }}.jpg" alt="{{ alt_text | strip | escape }}" loading="lazy" decoding="async" id="{{ image.pagename }}"/>
       </a>
 {% endfor %}
 </div>
