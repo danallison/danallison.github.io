@@ -1,3 +1,11 @@
+title: Dan Allison
+description: Drawings, writings, and technology projects by Dan Allison.
+url: https://danallison.info
+author: Dan Allison
+
+plugins:
+  - jekyll-sitemap
+
 collections:
   drawings:
     output: true
@@ -14,4 +22,26 @@ collections:
   tags:
     output: true
     permalink: /tags/:title/
+
 permalink: pretty
+
+exclude:
+  - CLAUDE.md
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - requirements.txt
+  - scripts
+  - books
+  - book-files
+  - pngs-for-book
+  - automations
+  - ignore
+  - ignore.md
+  - .venv
+  - .pytest_cache
+  - .claude
+  - .env
+  - .DS_Store
+  - vendor
+  - .bundle

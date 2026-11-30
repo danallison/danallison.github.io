@@ -3,7 +3,7 @@ layout: null
 search_exclude: true
 ---
 [
-  {% assign pages = site.pages | where_exp: "p", "p.search_exclude != true" %}
+  {% assign pages = site.pages | where_exp: "p", "p.title != nil" | where_exp: "p", "p.search_exclude != true" %}
   {% for page in pages %}
     {
       "title": {{ page.title | jsonify }},
