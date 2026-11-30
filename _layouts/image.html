@@ -1,14 +1,20 @@
 ---
 layout: default
 ---
+{%- capture display_title %}{% include image_title.html item=page %}{% endcapture -%}
+{%- assign display_title = display_title | strip -%}
+{%- assign formatted_date = page.date | date: "%B %-d, %Y" -%}
+{%- assign collection_dir = page.collection | replace: '_', '-' -%}
 <article>
-  <h1>{{ page.pagename }}</h1>
-  {% assign collection_dir = page.collection | replace: '_', '-' %}
-  <a href="/{{ collection_dir }}/{{ page.filename }}">
-    <img src="/{{ collection_dir }}/{{ page.filename }}" alt="{{ page.pagename }}" style="max-height: 100vh; margin: 0 auto;"/>
-  </a>
-  <!-- <p>{{ page.description }}</p>
-  <p>Date: {{ page.date }}</p> -->
+  <h1>{{ display_title }}</h1>
+  {% unless display_title contains formatted_date %}
+    <p class="image-subtitle"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ formatted_date }}</time></p>
+  {% endunless %}
+  <figure class="image-figure">
+    <a href="/{{ collection_dir }}/{{ page.filename }}">
+      <img src="/{{ collection_dir }}/{{ page.filename }}" alt="{{ display_title | escape }}" decoding="async"/>
+    </a>
+  </figure>
   {% if page.tags.size > 0 %}
     <p>Tags:
       {% for tag in page.tags %}
@@ -47,4 +53,38 @@ layout: default
     </li>
   {% endif %}
   </ul>
+
+  <nav class="image-nav" aria-label="Image navigation">
+    <span class="image-nav__prev">
+      {% if page.previous %}
+        {% capture prev_title %}{% include image_title.html item=page.previous %}{% endcapture %}
+        <a id="nav-prev" href="{{ page.previous.url }}" rel="prev">&larr; {{ prev_title | strip }}</a>
+      {% endif %}
+    </span>
+    <a href="/{{ collection_dir }}/">All {{ collection_dir | replace: '-', ' ' }}</a>
+    <span class="image-nav__next">
+      {% if page.next %}
+        {% capture next_title %}{% include image_title.html item=page.next %}{% endcapture %}
+        <a id="nav-next" href="{{ page.next.url }}" rel="next">{{ next_title | strip }} &rarr;</a>
+      {% endif %}
+    </span>
+  </nav>
+  {% if page.previous or page.next %}
+    <p class="image-nav__hint">Tip: use &larr; and &rarr; arrow keys to browse</p>
+  {% endif %}
 </article>
+
+<script>
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'ArrowLeft') {
+      const prev = document.getElementById('nav-prev');
+      if (prev) window.location.href = prev.href;
+    } else if (e.key === 'ArrowRight') {
+      const next = document.getElementById('nav-next');
+      if (next) window.location.href = next.href;
+    }
+  });
+</script>
