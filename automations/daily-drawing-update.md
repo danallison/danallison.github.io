@@ -32,8 +32,6 @@ Uses the [Community Archive](https://github.com/TheExGenesis/community-archive) 
 7. **Convert to SVG** - Run `./scripts/cli.py to-svg`
 8. **Commit (optional)** - If `--commit` flag passed, commit changes with message "Add N drawings (YYYY-MM-DD to YYYY-MM-DD)"
 
-Note: `substack_post` is added manually and not handled by this automation.
-
 ### CLI Interface
 
 ```bash

@@ -40,15 +40,12 @@ Global game of distributing stickers person-to-person with no traditional forms 
 
 ### [Daily Drawings](/drawings)
 
-New drawings everyday on <a href="https://danallison.substack.com/">Substack</a> and <a href="https://twitter.com/danallison">Twitter</a>.
-
-<iframe src="https://danallison.substack.com/embed" width="480" height="150" style="max-width: 100%; border:1px solid #EEE; background:white;" frameborder="0" scrolling="no"></iframe>
+New drawings everyday via [RSS](/drawings/feed.xml) and on [Twitter](https://twitter.com/danallison).
 
 ## Links
 
 ### Social
 
-* __[substack.com/@danallison](https://substack.com/@danallison)__
 * __[twitter.com/danallison](https://twitter.com/danallison)__
 * [bsky.app/profile/danallison.bsky.social](https://bsky.app/profile/danallison.bsky.social)
 * [instagram.com/danallison_wizardcat](https://www.instagram.com/danallison_wizardcat)
