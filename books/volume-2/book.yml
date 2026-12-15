@@ -24,30 +24,26 @@ copyright: |
 # page of both the print book and the ebook, and checked for typos when building.
 # isbn: {paperback: 978-..., ebook: 978-...}
 
-# TODO: dedication
-dedication: TODO dedication
+dedication: Dedicated to my son Atticus.
 
-# TODO: DRAFT adapted from Volume 1 with dates updated — please revise.
 preface: |
   This book is a collection of drawings I made between November 2025 and November 2026.
 
-  Every night on Twitter, I post a new drawing with the words _“You are loved. You are free. Goodnight.”_ I started this nightly ritual with the encouragement of a very insistent dream character and have kept it going since. There have been a few gaps here and there, but mostly I’ve stuck to the nightly schedule.
+  Every night on Twitter, I post a new drawing with the words _“You are loved. You are free. Goodnight.”_ I started this nightly ritual with the encouragement of a very insistent dream character and have kept it going since.
 
-  This volume does not include all of the drawings I’ve shared through this nightly ritual. Just the highlights. If you’d like to see the complete set of drawings, you can do so on my website https://danallison.info/drawings.
-
-  To see my new drawings, you can follow me on Twitter (\@danallison) and subscribe to my newsletter on Substack (https://danallison.substack.com).
+  You can find these and other drawings on my website danallison.info.
 
   I hope you enjoy this book.
 
   Dan Allison \
   Seattle, Washington \
-  TODO month 2026
+  November 2026
 
 # About the artist page, after the last drawing (Typst markup, like the preface). Optional
-# photo above it: about_photo: images/PATH.jpg (grayscale for print).
-# TODO: write the About the artist text
+# photo above it: about_photo: PATH (an SVG, or a grayscale image for print).
+about_photo: books/shared/face-mark.svg
 about: |
-  TODO about the artist
+  Dan Allison is an artist and software developer living in Seattle, Washington. His drawings are inspired by the daily newspaper comics of his youth, the meditative spontaneity of Zen, and the optical peculiarities of human vision. Dan chose the words _You are loved. You are free._ to serve as a tuning fork with which his drawings are intended to harmonize. His drawings can be found at danallison.info.
 
 # Cover drawings: sized to fit their boxes (front 4.2" x 5", back 4.2" x 4.9"; see
 # scripts/build_book.py). Override with

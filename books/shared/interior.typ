@@ -79,7 +79,7 @@
 #if book.at("about", default: none) != none {
   page(margin: (left: bleed + margin, right: bleed + margin, top: bleed + 1.212in, bottom: bleed + margin))[
     #if book.at("about_photo", default: none) != none {
-      align(center, block(below: 0.4in, image("/" + book.about_photo, width: 2in)))
+      align(center, block(below: 0.4in, image("/" + book.about_photo, width: 1.25in)))
     }
     #block(below: 1.531in - 1.212in, text(size: 16pt, weight: 600)[About the artist])
     #set par(justify: true)

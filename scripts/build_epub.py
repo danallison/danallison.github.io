@@ -64,7 +64,7 @@ h1 { font-size: 1.4em; font-weight: 600; margin: 2em 0 1em 0; }
 .image-page img { max-width: 100%; max-height: 95vh; width: auto; height: auto; }
 .about p { text-align: justify; }
 .about-photo { text-align: center; margin-top: 2em; }
-.about-photo img { width: 40%; }  /* as in print: 2" of a 5.83" page */
+.about-photo img { width: 25%; }  /* as in print: 1.25" of a 5.83" page */
 .end-mark { margin-top: 30%; }
 .end-mark img { width: 37%; }  /* as in print: 2.156" of a 5.83" page */
 """
@@ -186,7 +186,9 @@ def build_epub(name: str, output: Path = None) -> Path:
     photo = None
     if book.get('about_photo'):
         photo = img_dir / 'about-photo.jpg'
-        subprocess.run([find_magick(), str(REPO / book['about_photo']), '-resize', f'{IMAGE_BOX[0]}x{IMAGE_BOX[1]}>',
+        subprocess.run([find_magick(), str(REPO / book['about_photo']),  # a photo, or an SVG like the face mark
+                        '-background', 'white', '-alpha', 'remove', '-alpha', 'off',
+                        '-resize', f'{IMAGE_BOX[0]}x{IMAGE_BOX[1]}>',
                         '-colorspace', 'Gray', '-quality', '85', '-strip', str(photo)], check=True, capture_output=True)
 
     # Pages, in reading order: (file, title, xhtml body, epub:type)

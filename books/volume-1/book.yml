@@ -27,9 +27,7 @@ preface: |
 
   Every night on Twitter, I post a new drawing with the words _“You are loved. You are free. Goodnight.”_ I started this nightly ritual with the encouragement of a very insistent dream character and have kept it going since. There have been a few gaps here and there, but mostly I’ve stuck to the nightly schedule.
 
-  This volume does not include all of the drawings I’ve shared through this nightly ritual. Just the highlights in chronological order. If you’d like to see the complete set of drawings, you can do so on my website https://danallison.info/drawings.
-
-  To see my new drawings, you can follow me on Twitter (\@danallison) and subscribe to my newsletter on Substack (https://danallison.substack.com).
+  You can find these and other drawings on my website danallison.info.
 
   I hope you enjoy this book.
 
@@ -38,10 +36,10 @@ preface: |
   November 2025
 
 # About the artist page, after the last drawing (Typst markup, like the preface). Optional
-# photo above it: about_photo: images/PATH.jpg (grayscale for print).
-# TODO: write the About the artist text
+# photo above it: about_photo: PATH (an SVG, or a grayscale image for print).
+about_photo: books/shared/face-mark.svg
 about: |
-  TODO about the artist
+  Dan Allison is an artist and software developer living in Seattle, Washington. His drawings are inspired by the daily newspaper comics of his youth, the meditative spontaneity of Zen, and the optical peculiarities of human vision. Dan chose the words _You are loved. You are free._ to serve as a tuning fork with which his drawings are intended to harmonize. His drawings can be found at danallison.info.
 
 end_mark: {path: books/shared/end-mark.svg, width: 2.156}
 
@@ -112,7 +110,7 @@ drawings:
   - {id: 2024-08-12_ocean-globe, width: 3.823}
   - {id: 2024-08-16_yin-yang, width: 3.313}
   - {id: 2024-08-18_touch-prism, width: 3.823}
-  - {id: 2024-08-19_lightbulb, width: 3.385}
+  - {id: 2024-08-19_lightbulb, width: 3.385, dx: 0.99}  # offset right, as in the first edition
   - {id: 2024-08-21_flower, width: 4.177}
   - {id: 2024-08-26_tree-angle, width: 3.823}
   - {id: 2024-09-01_onion-eyes, width: 3.302}
