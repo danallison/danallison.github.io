@@ -56,6 +56,46 @@
 
 #drawing(c.back, back-x + w / 2, bleed + h / 2)
 
+// ---- Barcode (IngramSpark only; KDP prints its own in this area) ----
+
+// ISBN as EAN-13 plus the 5-digit add-on, at 85% of nominal size (0.28 mm modules), on white,
+// filling the barcode area. Bar patterns come from scripts/barcode.py.
+#if c.at("barcode_bars", default: none) != none {
+  let b = c.barcode
+  let code = c.barcode_bars
+  let x = 0.011in                       // module (narrowest bar)
+  let bx = spine-x - (b.inset + b.width) * 1in
+  let by = bleed + h - (b.inset + b.height) * 1in
+  let main-x = bx + (b.width * 1in - 167 * x) / 2 + 11 * x  // 11X quiet zone, 5X after the add-on
+  let addon-x = main-x + 104 * x        // 9X gap after the main symbol
+  let bars-top = by + 0.21in
+  let bar-h = 0.76in
+  let guard-h = bar-h + 5 * x
+  let bars(pattern, x0, y0, height) = {
+    let i = 0
+    while i < pattern.len() {
+      if pattern.at(i) == "1" {
+        let j = i
+        while j < pattern.len() and pattern.at(j) == "1" { j += 1 }
+        place(top + left, dx: x0 + i * x, dy: y0, rect(width: (j - i) * x, height: height, fill: black))
+        i = j
+      } else { i += 1 }
+    }
+  }
+  let digits(body, cx, y) = place(top + left, dx: cx - 1in, dy: y,
+    block(width: 2in, align(center, text(font: "DejaVu Sans Mono", size: 8pt, body))))
+  place(top + left, dx: bx, dy: by, rect(width: b.width * 1in, height: b.height * 1in, fill: white))
+  digits(text(size: 7.5pt)[ISBN #code.isbn], main-x + 47.5 * x, by + 0.15in)
+  bars(code.main, main-x, bars-top, bar-h)
+  bars(code.guards, main-x, bars-top, guard-h)
+  let below = bars-top + bar-h + 0.115in
+  digits(code.digits.at(0), main-x - 6 * x, below)
+  digits(code.digits.slice(1, 7), main-x + 24 * x, below)
+  digits(code.digits.slice(7), main-x + 71 * x, below)
+  digits(text(tracking: 0.03in, code.addon), addon-x + 23.5 * x, bars-top + 0.1in)
+  bars(code.addon_bars, addon-x, bars-top + 0.14in, guard-h - 0.14in)
+}
+
 // ---- Spine (reads top to bottom) ----
 
 // Laid out horizontally as a strip the length of the spine, then rotated a quarter turn

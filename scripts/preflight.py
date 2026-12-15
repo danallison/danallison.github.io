@@ -17,7 +17,9 @@ books/NAME/book.yml, exactly as build_book.py does, and checks:
   grayscale only, and each page's margins (KDP's inside margin grows with the page count).
 - Cover: size (both trims + spine + bleed), fonts embedded, grayscale only, everything
   inside the safe areas (0.125" from the trim, 0.0625" from the spine folds), spine text
-  allowed for the page count, and the barcode area left blank.
+  allowed for the page count, and the barcode area clear of everything else. KDP's cover
+  leaves that area blank (KDP prints its own barcode); IngramSpark's must carry the
+  paperback ISBN's barcode, which is rendered at BARCODE_PPI and decoded to confirm it.
 
 Margins are measured on pages rendered at RENDER_PPI, so they're accurate to about 0.01".
 Exits with status 1 if any check fails.
@@ -34,11 +36,13 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build_book import (COVER_TEMPLATE, FONTS, REPO, SPINE_PER_PAGE, compile_interior, isbn_list,
-                        page_count, resolve_book, resolve_cover)
+from barcode import decode_ean13
+from build_book import (BARCODE_PRINTERS, COVER_TEMPLATE, FONTS, REPO, SPINE_PER_PAGE,
+                        compile_interior, isbn_list, page_count, resolve_book, resolve_cover)
 from convert_to_png import find_magick
 
 RENDER_PPI = 100
+BARCODE_PPI = 600  # the barcode is read back at this resolution (about 6.6 px per module)
 
 # KDP paperback, white paper, black ink: page limits, and the inside margin for each page
 # count band (kdp.amazon.com/help/topic/GVBQ3CMEQW3W2VL6). Outside, top and bottom margins
@@ -175,6 +179,33 @@ def check_interior(book: dict, printer: str) -> tuple:
     return notes, problems
 
 
+def barcode_problems(book: dict, cover: dict, bars: dict, origin: tuple, args: dict,
+                     tmp: Path) -> list:
+    """Render the barcode area at BARCODE_PPI and decode a scanline across the main bars."""
+    import typst
+
+    isbn = dict(isbn_list(book)).get('paperback')
+    if not bars:
+        return ['no barcode on the cover (add the paperback ISBN to book.yml)']
+    sheet = tmp / 'barcode.png'
+    sheet.write_bytes(typst.compile(str(COVER_TEMPLATE), format='png', ppi=BARCODE_PPI, **args))
+    b = cover['barcode']
+    # A row through the middle of the main bars (they start 0.21" down the area, 0.76" tall).
+    y = round((origin[1] + 0.21 + 0.38) * BARCODE_PPI)
+    raw = subprocess.run(
+        [find_magick(), str(sheet), '-crop',
+         f'{round(b["width"] * BARCODE_PPI)}x1+{round(origin[0] * BARCODE_PPI)}+{y}',
+         '+repage', '-colorspace', 'Gray', '-depth', '8', 'gray:-'],
+        capture_output=True, check=True).stdout
+    try:
+        digits = decode_ean13([v < 128 for v in raw])
+    except ValueError as e:
+        return [f"the barcode doesn't scan: {e}"]
+    if digits != isbn.replace('-', ''):
+        return [f'the barcode reads {digits}, not the paperback ISBN {isbn}']
+    return []
+
+
 def check_cover(book: dict, printer: str) -> tuple:
     """Return (notes, problems) for `printer`'s cover."""
     import typst
@@ -188,7 +219,10 @@ def check_cover(book: dict, printer: str) -> tuple:
     if printer == 'kdp' and cover['pages'] < KDP_SPINE_TEXT_PAGES:
         problems.append(f'{cover["pages"]} pages; KDP allows spine text only from {KDP_SPINE_TEXT_PAGES}')
 
-    png = typst.compile(str(COVER_TEMPLATE), format='png', ppi=RENDER_PPI, **args)
+    # Everything but the barcode itself is measured on a render without it.
+    bars = cover.get('barcode_bars')
+    plain = {**args, 'sys_inputs': {'cover': json.dumps({**cover, 'barcode_bars': None})}}
+    png = typst.compile(str(COVER_TEMPLATE), format='png', ppi=RENDER_PPI, **plain)
     # Each panel's trim edges (left, right), the safe distance in from them, and the strip of the
     # sheet measured for it (the outer panels include their bleed), in inches from the left.
     spine_x = bleed + w
@@ -222,6 +256,8 @@ def check_cover(book: dict, printer: str) -> tuple:
                 capture_output=True, text=True, check=True).stdout
             if not out.startswith('0x0'):
                 problems.append('something is printed in the barcode area')
+            if printer in BARCODE_PRINTERS:
+                problems += barcode_problems(book, cover, bars, (bx0, by0), args, Path(tmp))
 
     for (name, (left, right, safe, _)), box in zip(regions.items(), boxes):
         if box is None:
@@ -233,6 +269,8 @@ def check_cover(book: dict, printer: str) -> tuple:
             problems.append(f'{name}: content outside the safe area ({safe}" in): {", ".join(close)}')
 
     notes = [f'{cover["pages"]} interior pages, spine {spine:.4f}", sheet {size[0]:.4f}" x {size[1]:.4f}"']
+    if bars:
+        notes.append(f'barcode: ISBN {bars["isbn"]} + {bars["addon"]} (decoded from the render)')
     if printer == 'ingram':
         notes.append('grayscale cover; IngramSpark asks for CMYK covers (PDF/X-1a preferred), '
                      'so confirm with its file validator when uploading')

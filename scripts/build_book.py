@@ -33,6 +33,8 @@ listed on the copyright page (of the print book and the ebook), and each is chec
 The cover is set by `cover:` in book.yml: `front` and `back` drawings (entries like the ones
 above, always sized by their ink), plus optional `spine: {kdp: ..., ingram: ...}` widths,
 `sizing: {front: {...}, back: {...}}` boxes, and `barcode: false` to leave no barcode area.
+KDP prints its own barcode in that area, so the KDP cover leaves it blank; the IngramSpark cover
+gets the paperback ISBN's barcode (EAN-13 with the 90000 "no price" add-on; see barcode.py).
 """
 
 import argparse
@@ -47,6 +49,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+from barcode import encode as encode_barcode
 from convert_to_png import find_magick, svg_size
 
 REPO = Path(__file__).resolve().parent.parent
@@ -62,6 +65,8 @@ COVER_TEMPLATE = REPO / 'books' / 'shared' / 'cover.typ'
 SPINE_PER_PAGE = {'kdp': 0.002252, 'ingram': 0.002252}
 # Kept clear in the bottom corner of the back cover, by the spine (inches).
 BARCODE_AREA = {'width': 2.0, 'height': 1.2, 'inset': 0.25}
+# Printers that need the barcode on the cover file (KDP adds its own in the area above).
+BARCODE_PRINTERS = ('ingram',)
 # Boxes the cover drawings' ink is fitted into. The front leaves ~0.6" to the title and the
 # author line; the back is kept short enough to clear the barcode area when centred.
 COVER_SIZING = {'front': {'max_width': 4.2, 'max_height': 5.0},
@@ -203,7 +208,12 @@ def resolve_cover(book: dict, printer: str, spine: float = None, bleed: float = 
         'trim': book['trim'], 'pages': pages, 'spine': spine, 'bleed': bleed, 'guides': guides,
         'face_mark': '/books/shared/face-mark.svg',
         'barcode': BARCODE_AREA if cover.get('barcode', True) else None,
+        'barcode_bars': None,
     }
+    if resolved['barcode'] and printer in BARCODE_PRINTERS:
+        paperback = dict(isbn_list(book)).get('paperback')
+        if paperback:
+            resolved['barcode_bars'] = encode_barcode(paperback)
     for side, svg in svgs.items():
         resolved[side] = resolve_image(f"/svgs/{cover[side]['id']}.svg", cover[side], sizing[side],
                                        bounds[svg])
@@ -231,6 +241,8 @@ def build_cover(name: str, printer: str, spine: float = None, bleed: float = 0.1
           f"{cover['trim']['height'] + 2 * bleed:.4f}\"")
     if barcode_overlap(cover):
         print("Warning: the back drawing overlaps the barcode area (shrink or move it in book.yml)")
+    if cover['barcode'] and printer in BARCODE_PRINTERS and not cover['barcode_bars']:
+        print(f"Warning: no paperback ISBN in book.yml, so the {printer} cover has no barcode")
 
     if output is None:
         output = REPO / 'book-files' / name / f"cover-{printer}{'-guides' if guides else ''}.pdf"
