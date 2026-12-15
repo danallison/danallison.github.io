@@ -18,7 +18,7 @@ copyright: |
 
 # ISBNs (see the allocation table in books/PLAN.md). Each one set is listed on the copyright
 # page of both the print book and the ebook, and checked for typos when building.
-# isbn: {paperback: 978-..., ebook: 978-...}
+isbn: {paperback: 979-8-9829619-0-7, ebook: 979-8-9829619-1-4}
 
 dedication: Dedicated to my dear sister Aubrey.
 

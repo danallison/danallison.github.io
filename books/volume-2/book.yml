@@ -22,7 +22,7 @@ copyright: |
 
 # ISBNs (see the allocation table in books/PLAN.md). Each one set is listed on the copyright
 # page of both the print book and the ebook, and checked for typos when building.
-# isbn: {paperback: 978-..., ebook: 978-...}
+isbn: {paperback: 979-8-9829619-2-1, ebook: 979-8-9829619-3-8}
 
 dedication: Dedicated to my son Atticus.
 
