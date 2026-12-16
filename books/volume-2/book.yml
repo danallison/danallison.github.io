@@ -51,6 +51,8 @@ about: |
 cover:
   front: 2026-02-26_1
   back: 2025-12-05_scribbles
+  # IngramSpark's cover template (emailed 2026-12-16): sets the spine width and placement
+  template: {ingram: {path: books/volume-2/ingram-cover-template.pdf, pages: 210}}
 
 drawings:
   - {id: 2026-10-26_1, scale: 0.8}

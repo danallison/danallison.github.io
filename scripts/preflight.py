@@ -20,6 +20,8 @@ books/NAME/book.yml, exactly as build_book.py does, and checks:
   allowed for the page count, and the barcode area clear of everything else. KDP's cover
   leaves that area blank (KDP prints its own barcode); IngramSpark's must carry the
   paperback ISBN's barcode, which is rendered at BARCODE_PPI and decoded to confirm it.
+  An IngramSpark cover built on its template is also checked as the file you upload: the page
+  is the template's size, and none of the template's pink or blue shows in the artwork area.
 
 Margins are measured on pages rendered at RENDER_PPI, so they're accurate to about 0.01".
 Exits with status 1 if any check fails.
@@ -68,8 +70,8 @@ def kdp_inside_margin(pages: int) -> float:
     return next((m for limit, m in KDP_INSIDE if pages <= limit), KDP_INSIDE[-1][1])
 
 
-def pdf_problems(pdf: bytes, size: tuple) -> list:
-    """Problems in the PDF itself: page sizes, embedded fonts and color spaces."""
+def pdf_problems(pdf: bytes, size: tuple, colour: bool = True) -> list:
+    """Problems in the PDF itself: page sizes, embedded fonts and (if `colour`) color spaces."""
     problems = []
     # Only the objects' dictionaries; compressed stream data could match anything.
     pdf = re.sub(rb'stream\r?\n.*?endstream', b'', pdf, flags=re.S)
@@ -84,7 +86,7 @@ def pdf_problems(pdf: bytes, size: tuple) -> list:
     if unembedded:
         problems.append(f'{len(unembedded)} font(s) not embedded')
     # Typst writes every color in one grayscale ICC space (/N 1) when only black and grays are used.
-    if re.search(rb'/Device(RGB|CMYK)\b|/N\s*[34]\b', pdf):
+    if colour and re.search(rb'/Device(RGB|CMYK)\b|/N\s*[34]\b', pdf):
         problems.append('uses color (RGB or CMYK); interiors and these covers should be grayscale')
     return problems
 
@@ -206,11 +208,53 @@ def barcode_problems(book: dict, cover: dict, bars: dict, origin: tuple, args: d
     return []
 
 
+def template_problems(cover: dict, size: tuple) -> list:
+    """Check the cover as built on the printer's template: the page is the template's size,
+    fonts are embedded, and nothing coloured (the template's pink and blue boxes) shows inside
+    the artwork area. The template itself is coloured, so the grayscale check is done on the
+    artwork alone, by check_cover."""
+    import typst
+
+    t = cover['template']
+    args = dict(root=str(REPO), font_paths=[str(FONTS)], sys_inputs={'cover': json.dumps(cover)})
+    problems = pdf_problems(typst.compile(str(COVER_TEMPLATE), **args), (t['width'], t['height']),
+                            colour=False)
+    ppi = 300
+    saturated = ['-colorspace', 'HSL', '-channel', 'G', '-separate', '+channel', '-threshold', '8%']
+    with tempfile.TemporaryDirectory() as tmp:
+        sheet, blank = Path(tmp) / 'cover.png', Path(tmp) / 'template.png'
+        sheet.write_bytes(typst.compile(str(COVER_TEMPLATE), format='png', ppi=ppi, **args))
+        # Where the template's pink and blue boxes are, found from the template alone (not from
+        # where the artwork was placed). Its small coloured corner marks are left out.
+        page_w = round(t['width'] * ppi)
+        edge = round(0.1 * ppi)
+        img = f'{REPO}{t["path"]}'
+        blank_args = {**args, 'sys_inputs': {'cover': json.dumps({**cover, 'template': {**t, 'x': -99, 'y': -99}})}}
+        blank.write_bytes(typst.compile(str(COVER_TEMPLATE), format='png', ppi=ppi, **blank_args))
+        box = subprocess.run(
+            [find_magick(), str(blank), '-crop', f'{page_w - 2 * edge}x{round(t["height"] * ppi)}+{edge}+0',
+             '+repage', *saturated, '-format', '%@', 'info:'],
+            capture_output=True, text=True, check=True).stdout
+        bw, bh, bx, by = (int(v) for v in re.match(r'(\d+)x(\d+)\+(\d+)\+(\d+)', box).groups())
+        if not bw:
+            return problems + [f"couldn't find the pink and blue boxes in {img}"]
+        out = subprocess.run(
+            [find_magick(), str(sheet), '-crop', f'{bw}x{bh}+{bx + edge}+{by}', '+repage', *saturated,
+             '-format', '%[fx:round(mean*w*h)]', 'info:'],
+            capture_output=True, text=True, check=True).stdout
+    if int(out or 0):
+        problems.append(f"the template's pink or blue isn't fully covered ({out} pixels show at {ppi} ppi); "
+                        f"the artwork is misplaced")
+    return problems
+
+
 def check_cover(book: dict, printer: str) -> tuple:
     """Return (notes, problems) for `printer`'s cover."""
     import typst
 
-    cover = resolve_cover(book, printer)
+    full = resolve_cover(book, printer)
+    template = full['template']
+    cover = {**full, 'template': None}  # the artwork alone, for the checks below
     w, h, spine, bleed = cover['trim']['width'], cover['trim']['height'], cover['spine'], cover['bleed']
     size = (2 * w + spine + 2 * bleed, h + 2 * bleed)
     args = dict(root=str(REPO), font_paths=[str(FONTS)], sys_inputs={'cover': json.dumps(cover)})
@@ -269,6 +313,10 @@ def check_cover(book: dict, printer: str) -> tuple:
             problems.append(f'{name}: content outside the safe area ({safe}" in): {", ".join(close)}')
 
     notes = [f'{cover["pages"]} interior pages, spine {spine:.4f}", sheet {size[0]:.4f}" x {size[1]:.4f}"']
+    if template:
+        problems += template_problems(full, size)
+        notes.append(f'on the cover template ({template["width"]:g}" x {template["height"]:g}"), '
+                     f'artwork at {template["x"]:.3f}", {template["y"]:.3f}" from its top left')
     if bars:
         notes.append(f'barcode: ISBN {bars["isbn"]} + {bars["addon"]} (decoded from the render)')
     if printer == 'ingram':

@@ -35,15 +35,21 @@ above, always sized by their ink), plus optional `spine: {kdp: ..., ingram: ...}
 `sizing: {front: {...}, back: {...}}` boxes, and `barcode: false` to leave no barcode area.
 KDP prints its own barcode in that area, so the KDP cover leaves it blank; the IngramSpark cover
 gets the paperback ISBN's barcode (EAN-13 with the 90000 "no price" add-on; see barcode.py).
+`template: {ingram: {path: ..., pages: N}}` builds the IngramSpark cover on the cover template
+IngramSpark emails (requested for N interior pages): the page is the template, its spine width
+is used, and the artwork is placed over its bleed area. The build stops if the interior's page
+count no longer matches N, since the spine would be wrong; request a new template then.
 """
 
 import argparse
+import base64
 import concurrent.futures
 import json
 import os
 import re
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import yaml
@@ -191,12 +197,57 @@ def build(name: str, bleed: float = 0.0, output: Path = None) -> Path:
     return output
 
 
+def read_cover_template(path: Path) -> dict:
+    """Read an IngramSpark cover template PDF: its page size, and the trim and spine folds from
+    its trim marks. Returns inches, measured from the page's top-left corner."""
+    data = path.read_bytes()
+    size = re.search(rb'/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]', data)
+    page_w, page_h = (float(v) / 72 for v in size.groups()[2:])
+    xs, ys = set(), set()
+    for m in re.finditer(rb'<<(.*?)>>\s*stream\r?\n', data, re.S):
+        if b'/Subtype /Image' in m.group(1):
+            continue
+        raw = data[m.end():data.find(b'endstream', m.end())].strip()
+        try:
+            if b'ASCII85Decode' in m.group(1):
+                raw = base64.a85decode(raw[:-2] if raw.endswith(b'~>') else raw)
+            text = zlib.decompress(raw).decode('latin1')
+        except (ValueError, zlib.error):
+            continue
+        # Trim and fold marks: short straight lines ("x1 y1 m x2 y2 l S").
+        for x1, y1, x2, y2 in re.findall(r'([\d.]+) ([\d.]+) m ([\d.]+) ([\d.]+) l S', text):
+            if y1 == y2:
+                ys.add(float(y1))
+            elif x1 == x2:
+                xs.add(float(x1))
+    if len(xs) != 4 or len(ys) != 2:
+        raise ValueError(f"Couldn't find the trim marks in {path} (expected an IngramSpark template)")
+    left, fold1, fold2, right = (x / 72 for x in sorted(xs))
+    bottom, top = (y / 72 for y in sorted(ys))
+    return {'width': page_w, 'height': page_h, 'trim_left': left, 'trim_top': page_h - top,
+            'trim_width': right - left, 'trim_height': top - bottom, 'spine': round(fold2 - fold1, 4)}
+
+
 def resolve_cover(book: dict, printer: str, spine: float = None, bleed: float = 0.125,
                   guides: bool = False) -> dict:
     """Resolve cover drawing sizes and spine width for one printer."""
     cover = {k: {'id': v} if k in ('front', 'back') and isinstance(v, str) else v
              for k, v in book['cover'].items()}
     pages = page_count(compile_interior(resolve_book(book)))
+    template = None
+    if cover.get('template', {}).get(printer):
+        entry = cover['template'][printer]
+        if entry.get('pages') != pages:
+            raise ValueError(f"The {printer} cover template is for {entry.get('pages')} pages, but the "
+                             f"interior has {pages}; request a new template for {pages} pages")
+        t = read_cover_template(REPO / entry['path'])
+        template = {'path': '/' + entry['path'], 'width': t['width'], 'height': t['height'],
+                    'x': t['trim_left'] - bleed, 'y': t['trim_top'] - bleed}
+        spine = spine or t['spine']
+        trim = book['trim']
+        if abs(t['trim_width'] - (2 * trim['width'] + spine)) > 0.005 or abs(t['trim_height'] - trim['height']) > 0.005:
+            raise ValueError(f"The {printer} cover template's trim ({t['trim_width']:.3f}\" x "
+                             f"{t['trim_height']:.3f}\") doesn't match this book's")
     if spine is None:
         spine = cover.get('spine', {}).get(printer) or round(pages * SPINE_PER_PAGE[printer], 4)
 
@@ -208,7 +259,7 @@ def resolve_cover(book: dict, printer: str, spine: float = None, bleed: float = 
         'trim': book['trim'], 'pages': pages, 'spine': spine, 'bleed': bleed, 'guides': guides,
         'face_mark': '/books/shared/face-mark.svg',
         'barcode': BARCODE_AREA if cover.get('barcode', True) else None,
-        'barcode_bars': None,
+        'barcode_bars': None, 'template': template,
     }
     if resolved['barcode'] and printer in BARCODE_PRINTERS:
         paperback = dict(isbn_list(book)).get('paperback')
@@ -238,7 +289,9 @@ def build_cover(name: str, printer: str, spine: float = None, bleed: float = 0.1
     cover = resolve_cover(book, printer, spine, bleed, guides)
     print(f"{cover['pages']} interior pages, spine {cover['spine']:.4f}\", "
           f"cover {2 * cover['trim']['width'] + cover['spine'] + 2 * bleed:.4f}\" x "
-          f"{cover['trim']['height'] + 2 * bleed:.4f}\"")
+          f"{cover['trim']['height'] + 2 * bleed:.4f}\""
+          + (f", on the {cover['template']['width']:g}\" x {cover['template']['height']:g}\" template"
+             if cover['template'] else ''))
     if barcode_overlap(cover):
         print("Warning: the back drawing overlaps the barcode area (shrink or move it in book.yml)")
     if cover['barcode'] and printer in BARCODE_PRINTERS and not cover['barcode_bars']:

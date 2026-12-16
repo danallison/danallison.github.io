@@ -51,6 +51,8 @@ sizing: {crop: false}
 cover:
   front: {id: 2025-07-05_behind-our-eyes, width: 2.921}
   back: 2025-06-03_bowtie-to-figure-8
+  # IngramSpark's cover template (emailed 2026-12-16): sets the spine width and placement
+  template: {ingram: {path: books/volume-1/ingram-cover-template.pdf, pages: 266}}
 
 drawings:
   - {id: 2023-11-22_triangle-faces, width: 2.531}

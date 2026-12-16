@@ -4,6 +4,9 @@
 //
 // Positions and font sizes match the Volume 1 cover (Lulu, 2025), measured from the trim
 // edges. Baselines are used for text, as in interior.typ.
+//
+// With c.template (IngramSpark), the page is the printer's cover template, left as it is, and
+// the artwork is placed over its bleed area on white, covering the template's pink and blue.
 
 #let c = json(bytes(sys.inputs.cover))
 #let bleed = c.bleed * 1in
@@ -16,7 +19,11 @@
 #let cap-height = 0.175in  // of 15pt Libre Baskerville; centres the face mark on the text
 
 #set document(title: c.title + " Volume " + str(c.volume) + " (cover)", author: c.author)
-#set page(width: 2 * w + spine + 2 * bleed, height: h + 2 * bleed, margin: 0pt)
+#let sheet-w = 2 * w + spine + 2 * bleed
+#let sheet-h = h + 2 * bleed
+#let tpl = c.at("template", default: none)
+#set page(width: if tpl == none { sheet-w } else { tpl.width * 1in },
+          height: if tpl == none { sheet-h } else { tpl.height * 1in }, margin: 0pt)
 #set text(font: "Libre Baskerville", size: 15pt, lang: "en", hyphenate: false,
           top-edge: "baseline", bottom-edge: "baseline")
 
@@ -40,6 +47,8 @@
   block(width: width, align(alignment, body)))
 
 #let mark(size) = image(c.face_mark, width: size)
+
+#let artwork = [
 
 // ---- Front ----
 
@@ -138,4 +147,17 @@
                stroke: (paint: rgb("#d08a00"), thickness: thin),
                align(center + horizon, text(size: 8pt, top-edge: "cap-height", fill: rgb("#a06000"))[barcode])))
   }
+}
+
+]
+
+#if tpl == none {
+  artwork
+} else {
+  let ox = tpl.x * 1in
+  let oy = tpl.y * 1in
+  place(top + left, image(tpl.path, width: tpl.width * 1in, height: tpl.height * 1in))
+  // White a point past the bleed edge, over the template's half-point box outlines.
+  place(top + left, dx: ox - 1pt, dy: oy - 1pt, rect(width: sheet-w + 2pt, height: sheet-h + 2pt, fill: white))
+  place(top + left, dx: ox, dy: oy, block(width: sheet-w, height: sheet-h, artwork))
 }
