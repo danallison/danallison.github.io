@@ -5,8 +5,9 @@
 // Positions and font sizes match the Volume 1 cover (Lulu, 2025), measured from the trim
 // edges. Baselines are used for text, as in interior.typ.
 //
-// With c.template (IngramSpark), the page is the printer's cover template, left as it is, and
-// the artwork is placed over its bleed area on white, covering the template's pink and blue.
+// With c.template (IngramSpark), the page is the size of the printer's cover template, with the
+// artwork where the template's bleed area is and the template's black trim and fold marks. The
+// template itself isn't embedded: its coloured guides and sample images fail IngramSpark's checks.
 
 #let c = json(bytes(sys.inputs.cover))
 #let bleed = c.bleed * 1in
@@ -156,8 +157,18 @@
 } else {
   let ox = tpl.x * 1in
   let oy = tpl.y * 1in
-  place(top + left, image(tpl.path, width: tpl.width * 1in, height: tpl.height * 1in))
-  // White a point past the bleed edge, over the template's half-point box outlines.
+  // White a point past the bleed edge (so it would cover the template's guides if laid on it).
   place(top + left, dx: ox - 1pt, dy: oy - 1pt, rect(width: sheet-w + 2pt, height: sheet-h + 2pt, fill: white))
   place(top + left, dx: ox, dy: oy, block(width: sheet-w, height: sheet-h, artwork))
+  // The template's marks: 0.3" hairlines outside the bleed, at the trim (left and right of the
+  // top and bottom trim lines) and below the bottom edge at each trim and fold line.
+  let mark = (paint: black, thickness: 0.25pt)
+  let len = 0.3in
+  for y in (oy + bleed, oy + bleed + h) {
+    place(top + left, dx: ox - len, dy: y, line(length: len, stroke: mark))
+    place(top + left, dx: ox + sheet-w, dy: y, line(length: len, stroke: mark))
+  }
+  for x in (bleed, bleed + w, bleed + w + spine, bleed + 2 * w + spine) {
+    place(top + left, dx: ox + x, dy: oy + sheet-h, line(length: len, angle: 90deg, stroke: mark))
+  }
 }

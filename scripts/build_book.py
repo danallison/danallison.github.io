@@ -35,9 +35,10 @@ above, always sized by their ink), plus optional `spine: {kdp: ..., ingram: ...}
 `sizing: {front: {...}, back: {...}}` boxes, and `barcode: false` to leave no barcode area.
 KDP prints its own barcode in that area, so the KDP cover leaves it blank; the IngramSpark cover
 gets the paperback ISBN's barcode (EAN-13 with the 90000 "no price" add-on; see barcode.py).
-`template: {ingram: {path: ..., pages: N}}` builds the IngramSpark cover on the cover template
-IngramSpark emails (requested for N interior pages): the page is the template, its spine width
-is used, and the artwork is placed over its bleed area. The build stops if the interior's page
+`template: {ingram: {path: ..., pages: N}}` builds the IngramSpark cover to the cover template
+IngramSpark emails (requested for N interior pages): the page is the template's size, with the
+artwork where the template's bleed area is, its trim and fold marks, and its spine width. The
+template itself isn't embedded (its guide colours and sample images fail IngramSpark's checks). The build stops if the interior's page
 count no longer matches N, since the spine would be wrong; request a new template then.
 """
 
@@ -177,6 +178,29 @@ def page_count(pdf: bytes) -> int:
     return int(re.search(rb'/Type\s*/Pages\s*/Count\s+(\d+)', pdf).group(1))
 
 
+def strip_icc(pdf: bytes) -> bytes:
+    """Replace the gray ICC profile Typst attaches to its colors with plain DeviceGray, as
+    IngramSpark asks (a profile can make black print as dark gray). Edits are made in place
+    with the same byte lengths, so the cross-reference table stays valid. Raises ValueError
+    if the PDF uses a color profile that isn't gray."""
+    out = bytearray(pdf)
+    plain = re.sub(rb'stream\r?\n.*?endstream', lambda m: b' ' * len(m.group(0)), pdf, flags=re.S)
+    profiles = set()
+    for m in re.finditer(rb'\[\s*/ICCBased\s+(\d+)\s+0\s+R\s*\]', plain):
+        obj = m.group(1)
+        head = re.search(rb'(?<![\d])' + obj + rb'\s+0\s+obj\s*<<(.*?)>>', plain, re.S)
+        if not head or not re.search(rb'/N\s*1\b', head.group(1)):
+            raise ValueError(f'object {obj.decode()} is a non-gray color profile; the PDF has color in it')
+        out[m.start():m.end()] = b'/DeviceGray'.ljust(m.end() - m.start())
+        profiles.add(obj)
+    for obj in profiles:
+        # Blank the profile object itself (it's no longer referenced): "N 0 obj <<>> endobj".
+        m = re.search(rb'(?<![\d])' + obj + rb'\s+0\s+obj', plain)
+        end = plain.index(b'endobj', m.end())
+        out[m.end():end] = b'\n<<>>\n'.ljust(end - m.end())
+    return bytes(out)
+
+
 def compile_interior(resolved: dict, bleed: float = 0.0, **kwargs):
     """Compile the interior (PDF bytes, or PNG pages with format='png' and ppi), ending on a
     blank page if needed so the page count is even, as IngramSpark requires."""
@@ -185,7 +209,17 @@ def compile_interior(resolved: dict, bleed: float = 0.0, **kwargs):
     args = dict(root=str(REPO), font_paths=[str(FONTS)])
     inputs = {'book': json.dumps(resolved), 'bleed': str(bleed)}
     pad = page_count(typst.compile(str(TEMPLATE), **args, sys_inputs=inputs)) % 2 == 1
-    return typst.compile(str(TEMPLATE), **args, **kwargs, sys_inputs={**inputs, 'pad': str(pad).lower()})
+    out = typst.compile(str(TEMPLATE), **args, **kwargs, sys_inputs={**inputs, 'pad': str(pad).lower()})
+    return strip_icc(out) if isinstance(out, bytes) else out
+
+
+def compile_cover(cover: dict, **kwargs):
+    """Compile a resolved cover (PDF bytes, or PNG with format='png' and ppi)."""
+    import typst
+
+    out = typst.compile(str(COVER_TEMPLATE), root=str(REPO), font_paths=[str(FONTS)],
+                        sys_inputs={'cover': json.dumps(cover)}, **kwargs)
+    return strip_icc(out) if isinstance(out, bytes) else out
 
 
 def build(name: str, bleed: float = 0.0, output: Path = None) -> Path:
@@ -283,8 +317,6 @@ def barcode_overlap(cover: dict) -> bool:
 
 def build_cover(name: str, printer: str, spine: float = None, bleed: float = 0.125,
                 guides: bool = False, output: Path = None) -> Path:
-    import typst
-
     book = yaml.safe_load((REPO / 'books' / name / 'book.yml').read_text())
     cover = resolve_cover(book, printer, spine, bleed, guides)
     print(f"{cover['pages']} interior pages, spine {cover['spine']:.4f}\", "
@@ -300,8 +332,7 @@ def build_cover(name: str, printer: str, spine: float = None, bleed: float = 0.1
     if output is None:
         output = REPO / 'book-files' / name / f"cover-{printer}{'-guides' if guides else ''}.pdf"
     output.parent.mkdir(parents=True, exist_ok=True)
-    typst.compile(str(COVER_TEMPLATE), output=str(output), root=str(REPO), font_paths=[str(FONTS)],
-                  sys_inputs={'cover': json.dumps(cover)})
+    output.write_bytes(compile_cover(cover))
     return output
 
 

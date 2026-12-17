@@ -28,3 +28,22 @@ def test_rejects_other_pdfs(tmp_path):
     pdf.write_bytes(b'%PDF-1.4\n1 0 obj << /MediaBox [0 0 612 792] >> endobj\n%%EOF')
     with pytest.raises(ValueError):
         read_cover_template(pdf)
+
+
+def test_strip_icc_keeps_pdf_valid_and_gray():
+    import re
+    from build_book import compile_cover, resolve_cover
+    import yaml
+    book = yaml.safe_load((REPO / 'books' / 'volume-2' / 'book.yml').read_text())
+    pdf = compile_cover({**resolve_cover(book, 'ingram'), 'template': None})
+    plain = re.sub(rb'stream\r?\n.*?endstream', b'', pdf, flags=re.S)
+    assert b'/ICCBased' not in plain
+    assert b'/DeviceGray' in plain
+    # The cross-reference offsets still point at their objects.
+    xref = int(re.search(rb'startxref\s+(\d+)', pdf).group(1))
+    assert pdf[xref:xref + 4] == b'xref'
+    table = pdf[xref:].split(b'trailer')[0].split(b'\n')[2:]
+    for num, line in enumerate(table, start=0):
+        if line.endswith(b' n') or line.rstrip().endswith(b'n'):
+            offset = int(line.split()[0])
+            assert re.match(rb'\d+ 0 obj', pdf[offset:offset + 20]), num
