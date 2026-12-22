@@ -31,8 +31,15 @@ Done:
   (random, noise, rings, diamonds, blocks, checker, image); two-colour fill;
   image halftoning by tile orientation; click a tile to flip it.
 
+- [x] **Symmetry drawing pad** (`/playground/symmetry/`): all 17 wallpaper
+  groups plus rosettes (n-fold turns, with or without mirrors); draw freehand,
+  strokes are kept in the URL (compact varint encoding); undo/clear; adjustable
+  cell shape for the oblique and rectangular groups; starts blank (no seed:
+  the shell's `seeded: false`). Copies are `<use>` references to one motif group.
+  Possible extensions: the 7 frieze groups (borders), showing mirror/glide
+  lines and rotation centres as guides, flattening `<use>` on export.
+
 Up next (suggested order):
-- [ ] Wallpaper-group drawing pad (17 groups + n-fold rosettes, draw freehand)
 - [ ] Poincaré disk tiler ({p,q}, drag to move through hyperbolic space)
 - [ ] Line halftoner (spiral, wavy scanlines, crosshatch, single-line TSP path)
 
@@ -76,8 +83,7 @@ Up next (suggested order):
 15. **Truchet tiles**: done (see Status).
 
 ### Kaleidoscopes and symmetry
-16. **Wallpaper-group drawing pad**: choose one of the 17 groups or an n-fold
-    rosette; draw freehand and see it replicate live.
+16. **Wallpaper-group drawing pad**: done, as the Symmetry drawing pad (see Status).
 17. **Kaleidoscope over an image**: drag a mirror wedge over existing drawings.
 18. **Spirograph / harmonograph**: gear ratios, pendulum damping.
 

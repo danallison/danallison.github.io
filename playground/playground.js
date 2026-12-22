@@ -13,6 +13,12 @@
 //   shuffle: range -> true or [lo, hi]; select -> true or [values];
 //            checkbox -> probability of true. Omit to leave it alone on Shuffle.
 //   clearOn: [keys]            (hidden) reset to default when these change
+//
+// cfg.actions: [{ label, title, run() }] adds tool-specific buttons.
+// cfg.seeded: false hides the seed (New seed button, seed label, URL) for
+// tools that use no randomness.
+// mount() returns { state, set, update, stage } for tools that handle their
+// own pointer input on the stage.
 (function () {
   'use strict';
 
@@ -78,14 +84,19 @@
     root.appendChild(el('div', { class: 'pg-app' }, [stage, panel]));
 
     const button = (text, title, fn) => el('button', { type: 'button', title, text, onclick: fn });
+    const seeded = cfg.seeded !== false;
     panel.appendChild(el('div', { class: 'pg-buttons' }, [
-      button('New seed', 'Same settings, new randomness (n)', () => set({ seed: randomSeed() })),
+      ...(seeded ? [button('New seed', 'Same settings, new randomness (n)', () => set({ seed: randomSeed() }))] : []),
       button('Shuffle', 'Randomize the settings (s)', shuffle),
       button('Export SVG', 'Open the picture as an SVG in a new tab', exportSVG),
       button('Export PNG', `Open the picture as a PNG (${PNG_SIZE}px on its long side) in a new tab`, exportPNG),
       button('Copy link', 'Copy a link to this exact picture', copyLink),
     ]));
-    panel.appendChild(el('div', { class: 'pg-hint' }, [seedLabel]));
+    if (cfg.actions) {
+      panel.appendChild(el('div', { class: 'pg-buttons' },
+        cfg.actions.map(a => button(a.label, a.title || '', () => a.run()))));
+    }
+    if (seeded) panel.appendChild(el('div', { class: 'pg-hint' }, [seedLabel]));
 
     // Controls
     const controls = [];
@@ -126,7 +137,7 @@
     });
 
     if (cfg.help) panel.appendChild(el('p', { class: 'pg-hint', text: cfg.help }));
-    panel.appendChild(el('p', { class: 'pg-hint', text: 'Keys: n = new seed, s = shuffle.' }));
+    panel.appendChild(el('p', { class: 'pg-hint', text: seeded ? 'Keys: n = new seed, s = shuffle.' : 'Keys: s = shuffle.' }));
 
     function set(patch) {
       const changed = Object.keys(patch).filter(k => patch[k] !== state[k]);
@@ -164,7 +175,7 @@
       params.forEach(p => {
         if (state[p.key] !== p.default) q.set(p.key, serialize(p, state[p.key]));
       });
-      q.set('seed', state.seed);
+      if (seeded) q.set('seed', state.seed);
       history.replaceState(null, '', location.pathname + '?' + q.toString());
     }
 
@@ -239,7 +250,7 @@
     document.addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-      if (e.key === 'n') set({ seed: randomSeed() });
+      if (e.key === 'n' && seeded) set({ seed: randomSeed() });
       else if (e.key === 's') shuffle();
     });
 
@@ -256,7 +267,7 @@
     }
 
     update();
-    return { state, set, update };
+    return { state, set, update, stage };
   }
 
   window.Playground = { mount, mulberry32 };

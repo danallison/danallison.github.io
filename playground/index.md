@@ -11,3 +11,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
 
 * [Truchet tiles](/playground/truchet/): square tiles with arcs or lines, placed
   at random rotations, that join up into meandering paths.
+* [Symmetry drawing pad](/playground/symmetry/): draw freehand and your lines
+  repeat through any of the 17 wallpaper groups, or a rosette.
