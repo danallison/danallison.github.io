@@ -15,3 +15,6 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   repeat through any of the 17 wallpaper groups, or a rosette.
 * [Poincaré disk tiler](/playground/poincare/): regular tilings of the
   hyperbolic plane, squeezed into a circle. Drag to travel through it.
+* [Line halftoner](/playground/halftone/): turn a picture into tone made of
+  lines and dots: spirals, scanlines, crosshatching, contours, one continuous
+  line, halftone screens, stippling.

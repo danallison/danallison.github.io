@@ -49,8 +49,22 @@ Done:
   Possible extensions: draw-your-own motif repeated in every triangle
   (Circle Limit style), upper half-plane and band models, ideal tiles (q = ∞).
 
-Up next (suggested order):
-- [ ] Line halftoner (spiral, wavy scanlines, crosshatch, single-line TSP path)
+- [x] **Line halftoner** (`/playground/halftone/`): spiral, scanlines and
+  concentric circles (tone as ribbon width or wiggle), crosshatch (layers by
+  darkness), contour lines (marching squares), and one continuous line
+  (weighted stipple, nearest-neighbour route + time-boxed 2-opt), halftone
+  dots on a rotated screen (area-true, filled or outlined), and stipple dots.
+  Stipple points: stratified scatter by darkness², then weighted Lloyd
+  relaxation (shared with the single line). Uploaded
+  image or built-in test pictures (sphere, rings, seeded blobs, gradient);
+  brightness, contrast, invert.
+  Possible extensions: crop/position the image, dot shapes (square, line,
+  cross), variable-size stipple dots.
+
+Up next (suggested order), from the backlog below:
+- [ ] Moiré playground (#5)
+- [ ] Heesch tile editor (#19)
+- [ ] Truchet/Poincaré mashup or flow fields
 
 ## Ideas backlog
 
@@ -82,8 +96,7 @@ Up next (suggested order):
     interlocking creature outline.
 
 ### Halftoning and dithering, as line work
-12. **Line halftoner**: tone from lines: variable-width spiral, amplitude-modulated
-    scanlines, crosshatch density, concentric circles, single-line TSP portrait.
+12. **Line halftoner**: done (see Status).
 13. **Stippling / Voronoi stipple**: weighted Voronoi dots, or the cell edges
     (crackle glaze).
 14. **Dither pattern lab**: Bayer, Floyd–Steinberg, Atkinson, blue noise at coarse
