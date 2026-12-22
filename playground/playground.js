@@ -6,7 +6,8 @@
 // / Export PNG (each opens in a new tab).
 //
 // Param spec fields:
-//   key, label, type: 'range' | 'select' | 'checkbox' | 'image' | 'hidden'
+//   key, label, type: 'range' | 'select' | 'checkbox' | 'image' | 'hidden' | 'heading'
+//   (a heading is just a section title in the panel; it has no value)
 //   default
 //   range: min, max, step      select: options [[value, label], ...]
 //   show(state) -> bool        only show the control when this is true
@@ -67,7 +68,7 @@
 
   function mount(cfg) {
     const root = document.getElementById('playground');
-    const params = cfg.params.filter(p => p.type !== 'image');
+    const params = cfg.params.filter(p => p.type !== 'image' && p.type !== 'heading');
     const imageParams = cfg.params.filter(p => p.type === 'image');
     const images = {};
     const state = {};
@@ -103,6 +104,12 @@
     const controls = [];
     cfg.params.forEach(p => {
       if (p.type === 'hidden') return;
+      if (p.type === 'heading') {
+        const wrap = el('div', { class: 'pg-heading', text: p.label });
+        panel.appendChild(wrap);
+        controls.push({ p, wrap });
+        return;
+      }
       const wrap = el('div', { class: 'pg-control' });
       const valueLabel = el('span', { class: 'pg-value' });
       let input;

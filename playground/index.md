@@ -18,3 +18,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
 * [Line halftoner](/playground/halftone/): turn a picture into tone made of
   lines and dots: spirals, scanlines, crosshatching, contours, one continuous
   line, halftone screens, stippling.
+* [Moiré playground](/playground/moire/): stack line patterns and watch them
+  interfere. Drag to slide a layer, or trace the bands as lines.

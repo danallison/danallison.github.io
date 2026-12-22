@@ -61,8 +61,15 @@ Done:
   Possible extensions: crop/position the image, dot shapes (square, line,
   cross), variable-size stipple dots.
 
+- [x] **Moiré playground** (`/playground/moire/`): up to three layers (parallel
+  lines, concentric circles, radial spokes, spiral) with spacing, angle,
+  position and wobble; drag to slide a layer; square or circle frame;
+  "fringes as lines" traces the bands between layers 1 and 2 as contours of
+  cos(2π(φ1 − φ2)) = 0 (cells where fringes are finer than the grid are left
+  blank; half resolution while dragging). Shuffle keeps layer 2 close to
+  layer 1 so the moiré is strong. Shell gained `heading` params.
+
 Up next (suggested order), from the backlog below:
-- [ ] Moiré playground (#5)
 - [ ] Heesch tile editor (#19)
 - [ ] Truchet/Poincaré mashup or flow fields
 
@@ -78,8 +85,7 @@ Up next (suggested order), from the backlog below:
    Klein bottle or projective plane (copies flip and mirror).
 
 ### Optical illusions
-5. **Moiré playground**: stack 2–3 line fields (parallel, concentric, radial);
-   rotate, scale, offset.
+5. **Moiré playground**: done (see Status).
 6. **Op-art line bender**: parallel lines displaced by hidden shapes or text
    (Riley / Vasarely).
 7. **Impossible-figure builder**: isometric cubes/beams with joints that cheat
