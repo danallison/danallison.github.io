@@ -1,0 +1,13 @@
+---
+title: Playground
+layout: default
+description: Small in-browser generators for exploring patterns, illusions and geometry, made for finding ideas for line drawings.
+---
+
+# Playground
+
+Small generators I use to find ideas for drawings. Every view has its own link,
+so you can share what you find. You can export any of them as an SVG or a PNG.
+
+* [Truchet tiles](/playground/truchet/): square tiles with arcs or lines, placed
+  at random rotations, that join up into meandering paths.

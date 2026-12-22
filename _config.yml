@@ -33,6 +33,7 @@ exclude:
   - requirements.txt
   - scripts
   - books
+  - playground/PLAN.md
   - book-files
   - pngs-for-book
   - automations
