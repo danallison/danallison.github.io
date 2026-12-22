@@ -79,8 +79,17 @@ Done:
   Possible extensions: more Heesch types (e.g. CGG, hexagon glides,
   quadrilateral TCTC), movable corners, drawing inside the tile.
 
-Up next (suggested order), from the backlog below:
-- [ ] Truchet/Poincaré mashup or flow fields
+- [x] **Flow fields** (`/playground/flow/`): evenly spaced streamlines
+  (Jobard–Lefer: RK2 tracing, stop within a test distance of other lines or
+  the line's own earlier part, seeds one gap beside accepted lines, then
+  random seeds for unreached areas). Fields: smooth noise, curl noise,
+  whirlpools (point vortices + drift), magnet-style charges, crossing waves.
+  Spacing, end gap, shortest line, tapered ends, square/A5/circle sheet.
+  Possible extensions: field from an image (lines follow its edges or tone),
+  line spacing that varies with image darkness, draggable vortices/charges.
+
+Up next: pick from the backlog below (e.g. Truchet inside a Poincaré disk,
+L-systems / differential growth, impossible-figure builder, Penrose tilings).
 
 ## Ideas backlog
 
@@ -132,7 +141,7 @@ Up next (suggested order), from the backlog below:
 ### Wildcards
 - Space-filling curves (Hilbert, Peano, Gosper), optionally image-bent
 - L-systems and differential growth
-- Flow-field streamlines (non-overlapping)
+- Flow-field streamlines (non-overlapping): done (see Status)
 - Reaction-diffusion, thresholded or traced as contours
 - Maze / labyrinth generator
 - Random mashup: combine two generators (e.g. Truchet inside a Poincaré disk)

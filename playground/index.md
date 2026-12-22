@@ -22,3 +22,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   interfere. Drag to slide a layer, or trace the bands as lines.
 * [Tile editor](/playground/tiles/): bend a tile's edges and the matching edges
   follow, so it always fills the plane, Escher-style.
+* [Flow fields](/playground/flow/): evenly spaced lines that follow an
+  invisible current, from smooth noise to whirlpools and magnetic fields.
