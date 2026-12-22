@@ -88,8 +88,18 @@ Done:
   Possible extensions: field from an image (lines follow its edges or tone),
   line spacing that varies with image darkness, draggable vortices/charges.
 
+- [x] **Penrose tilings** (`/playground/penrose/`): rhombs (P3) and kites &
+  darts (P2) by Robinson-triangle subdivision (P3: apex A; P2: apex B, the
+  published rule; halves pair across BC in both, verified numerically),
+  culled to the view each step so it zooms deep. Sun/star centres; tile
+  edges; arcs around corners at half the edge length (meet edges at midpoints
+  at right angles, so they join into smooth curves) in several mixes; fill
+  one tile type; drag to pan, rotate.
+  Possible extensions: Ammann bars, the hat/spectre monotiles, de Bruijn
+  pentagrid method (lets you shift the pattern continuously).
+
 Up next: pick from the backlog below (e.g. Truchet inside a Poincaré disk,
-L-systems / differential growth, impossible-figure builder, Penrose tilings).
+L-systems / differential growth, impossible-figure builder).
 
 ## Ideas backlog
 
@@ -134,8 +144,7 @@ L-systems / differential growth, impossible-figure builder, Penrose tilings).
 
 ### Tessellations
 19. **Heesch tile editor**: done, as the Tile editor (see Status).
-20. **Aperiodic tilings**: Penrose (kite/dart, rhombs), the hat monotile,
-    substitution tilings step by step.
+20. **Aperiodic tilings**: Penrose done (see Status); hat/spectre still open.
 21. **Voronoi / Delaunay garden**: drag seeds, relax with Lloyd's algorithm.
 
 ### Wildcards

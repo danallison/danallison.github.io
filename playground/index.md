@@ -24,3 +24,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   follow, so it always fills the plane, Escher-style.
 * [Flow fields](/playground/flow/): evenly spaced lines that follow an
   invisible current, from smooth noise to whirlpools and magnetic fields.
+* [Penrose tilings](/playground/penrose/): two tile shapes that cover the plane
+  but never repeat, with arcs that join into long curves.
