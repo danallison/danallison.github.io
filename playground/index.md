@@ -13,3 +13,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   at random rotations, that join up into meandering paths.
 * [Symmetry drawing pad](/playground/symmetry/): draw freehand and your lines
   repeat through any of the 17 wallpaper groups, or a rosette.
+* [Poincaré disk tiler](/playground/poincare/): regular tilings of the
+  hyperbolic plane, squeezed into a circle. Drag to travel through it.

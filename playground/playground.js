@@ -15,6 +15,7 @@
 //   clearOn: [keys]            (hidden) reset to default when these change
 //
 // cfg.actions: [{ label, title, run() }] adds tool-specific buttons.
+// cfg.adjustShuffle(patch, state) can fix up a shuffled patch before it applies.
 // cfg.seeded: false hides the seed (New seed button, seed label, URL) for
 // tools that use no randomness.
 // mount() returns { state, set, update, stage } for tools that handle their
@@ -167,6 +168,7 @@
           patch[p.key] = rand() < p.shuffle;
         }
       });
+      if (cfg.adjustShuffle) cfg.adjustShuffle(patch, state);
       set(patch);
     }
 
