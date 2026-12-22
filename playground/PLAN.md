@@ -69,8 +69,17 @@ Done:
   blank; half resolution while dragging). Shuffle keeps layer 2 close to
   layer 1 so the moiré is strong. Shell gained `heading` params.
 
+- [x] **Tile editor** (`/playground/tiles/`): seven tile types (squares slid,
+  glide, quarter turns, half turns; hexagons slid, third turns; triangles half
+  turns). Edges are free, copies of another edge (isometry solved from the
+  end points: 'D' turn/slide, 'G' mirror/slide) or centrosymmetric. The
+  tiling is grown by BFS over edge-crossing maps, so any type works.
+  Drag blue handles or their hollow copies; Random edges / Straighten;
+  alternate-tile fill when two colours work. Starts straight.
+  Possible extensions: more Heesch types (e.g. CGG, hexagon glides,
+  quadrilateral TCTC), movable corners, drawing inside the tile.
+
 Up next (suggested order), from the backlog below:
-- [ ] Heesch tile editor (#19)
 - [ ] Truchet/Poincaré mashup or flow fields
 
 ## Ideas backlog
@@ -115,8 +124,7 @@ Up next (suggested order), from the backlog below:
 18. **Spirograph / harmonograph**: gear ratios, pendulum damping.
 
 ### Tessellations
-19. **Heesch tile editor**: deform one edge of a square/hex/triangle and the
-    matching edges follow (translation, rotation, glide).
+19. **Heesch tile editor**: done, as the Tile editor (see Status).
 20. **Aperiodic tilings**: Penrose (kite/dart, rhombs), the hat monotile,
     substitution tilings step by step.
 21. **Voronoi / Delaunay garden**: drag seeds, relax with Lloyd's algorithm.

@@ -20,3 +20,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   line, halftone screens, stippling.
 * [Moiré playground](/playground/moire/): stack line patterns and watch them
   interfere. Drag to slide a layer, or trace the bands as lines.
+* [Tile editor](/playground/tiles/): bend a tile's edges and the matching edges
+  follow, so it always fills the plane, Escher-style.
