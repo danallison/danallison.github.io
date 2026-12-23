@@ -98,8 +98,21 @@ Done:
   Possible extensions: Ammann bars, the hat/spectre monotiles, de Bruijn
   pentagrid method (lets you shift the pattern continuously).
 
+- [x] **Impossible figures** (`/playground/impossible/`): isometric triangle
+  grid; each cell holds one face (top/left/right). Clicking a grid point
+  stacks a cube (its six triangles painted over whatever is there, so later
+  cubes sit in front); face tools repaint single triangles to cheat depth.
+  Outlines are drawn where neighbouring faces differ. Shading: outline,
+  solid, darker-top, hatching (three directions). Faces stored in the URL;
+  undo per stroke. "Penrose triangle" preset: a 3D path of cubes along x,
+  y, z (isometrically, cube (n,n,n) lands on (0,0,0)); each corner joint
+  needs the leaving bar drawn in front, which is cyclic, so bar 1 is split
+  (far half first, near half last) and the triangles at the split repainted.
+  Possible extensions: endless-staircase preset, Necker/Escher presets,
+  beams thinner than a cube (half-cell grid), dimetric angles.
+
 Up next: pick from the backlog below (e.g. Truchet inside a Poincaré disk,
-L-systems / differential growth, impossible-figure builder).
+L-systems / differential growth, op-art line bender, contour-line relief).
 
 ## Ideas backlog
 
@@ -116,7 +129,7 @@ L-systems / differential growth, impossible-figure builder).
 5. **Moiré playground**: done (see Status).
 6. **Op-art line bender**: parallel lines displaced by hidden shapes or text
    (Riley / Vasarely).
-7. **Impossible-figure builder**: isometric cubes/beams with joints that cheat
+7. ~~**Impossible-figure builder**~~ (done): isometric cubes/beams with joints that cheat
    depth (Penrose triangle, endless stairs).
 8. **Contour-line relief**: horizontal scanlines lifted by a hidden surface or
    image (Joy Division look).

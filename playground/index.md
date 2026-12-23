@@ -26,3 +26,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   invisible current, from smooth noise to whirlpools and magnetic fields.
 * [Penrose tilings](/playground/penrose/): two tile shapes that cover the plane
   but never repeat, with arcs that join into long curves.
+* [Impossible figures](/playground/impossible/): paint faces on an isometric
+  grid to build blocks, stairs and impossible figures.
