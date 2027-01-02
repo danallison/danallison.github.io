@@ -6,10 +6,11 @@
 // / Export PNG (each opens in a new tab).
 //
 // Param spec fields:
-//   key, label, type: 'range' | 'select' | 'checkbox' | 'image' | 'hidden' | 'heading'
+//   key, label, type: 'range' | 'select' | 'checkbox' | 'text' | 'image' | 'hidden' | 'heading'
 //   (a heading is just a section title in the panel; it has no value)
 //   default
 //   range: min, max, step      select: options [[value, label], ...]
+//   text: maxLength (default 40)
 //   show(state) -> bool        only show the control when this is true
 //   shuffle: range -> true or [lo, hi]; select -> true or [values];
 //            checkbox -> probability of true. Omit to leave it alone on Shuffle.
@@ -127,6 +128,11 @@
         input = el('input', { type: 'checkbox' });
         input.addEventListener('change', () => set({ [p.key]: input.checked }));
         wrap.appendChild(el('label', { class: 'pg-check' }, [input, el('span', { text: p.label })]));
+      } else if (p.type === 'text') {
+        input = el('input', { type: 'text', maxlength: p.maxLength || 40, spellcheck: 'false' });
+        input.addEventListener('input', () => set({ [p.key]: input.value }));
+        wrap.appendChild(el('label', {}, [el('span', { text: p.label })]));
+        wrap.appendChild(input);
       } else if (p.type === 'image') {
         input = el('input', { type: 'file', accept: 'image/*' });
         input.addEventListener('change', () => {
@@ -197,6 +203,7 @@
           valueLabel.textContent = Number(state[p.key]).toFixed(decimals(p.step || 1));
         } else if (p.type === 'select') input.value = state[p.key];
         else if (p.type === 'checkbox') input.checked = state[p.key];
+        else if (p.type === 'text' && input.value !== state[p.key]) input.value = state[p.key];
       });
       seedLabel.textContent = 'Seed ' + state.seed;
       const ctx = { rng: mulberry32(state.seed), images };

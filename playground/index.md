@@ -28,3 +28,5 @@ so you can share what you find. You can export any of them as an SVG or a PNG.
   but never repeat, with arcs that join into long curves.
 * [Impossible figures](/playground/impossible/): paint faces on an isometric
   grid to build blocks, stairs and impossible figures.
+* [Op-art lines](/playground/opart/): plain lines bent by a hidden shape or
+  word: shifted, rippled, thickened, or lifted into a relief.

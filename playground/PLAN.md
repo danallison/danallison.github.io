@@ -111,8 +111,21 @@ Done:
   Possible extensions: endless-staircase preset, Necker/Escher presets,
   beams thinner than a cube (half-cell grid), dimetric angles.
 
+- [x] **Op-art lines** (`/playground/opart/`): parallel lines, circles,
+  squares, spokes or a spiral, sampled into points and bent by a hidden
+  height map (disc, ring, square, diamond, dome, a typed word, random hills,
+  an uploaded picture), rasterized on a 500px grid and box-blurred by
+  Softness. Effects: push along the normal (0.5 spacing = Vasarely shift;
+  lines break where the map changes steeply, not where they move), ripple,
+  lens (moves points down the map's slope, normalised to its steepest
+  slope), thicken (filled ribbons), relief (horizontal lines lifted, hidden
+  parts removed front to back with a per-column skyline; covers backlog #8).
+  Drag moves the hidden shape. Added a `text` param type to the shell.
+  Possible extensions: two hidden shapes with different effects, relief on
+  circles (radial lift), line spacing that varies with the map.
+
 Up next: pick from the backlog below (e.g. Truchet inside a Poincaré disk,
-L-systems / differential growth, op-art line bender, contour-line relief).
+L-systems / differential growth, shared-edge generator, grid warper).
 
 ## Ideas backlog
 
@@ -127,11 +140,11 @@ L-systems / differential growth, op-art line bender, contour-line relief).
 
 ### Optical illusions
 5. **Moiré playground**: done (see Status).
-6. **Op-art line bender**: parallel lines displaced by hidden shapes or text
+6. ~~**Op-art line bender**~~ (done, as Op-art lines): parallel lines displaced by hidden shapes or text
    (Riley / Vasarely).
 7. ~~**Impossible-figure builder**~~ (done): isometric cubes/beams with joints that cheat
    depth (Penrose triangle, endless stairs).
-8. **Contour-line relief**: horizontal scanlines lifted by a hidden surface or
+8. ~~**Contour-line relief**~~ (done, as the Relief effect in Op-art lines): horizontal scanlines lifted by a hidden surface or
    image (Joy Division look).
 
 ### Figure-ground

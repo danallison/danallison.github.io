@@ -99,7 +99,8 @@
 }
 
 .pg-control input[type="range"],
-.pg-control select {
+.pg-control select,
+.pg-control input[type="text"] {
   width: 100%;
 }
 
